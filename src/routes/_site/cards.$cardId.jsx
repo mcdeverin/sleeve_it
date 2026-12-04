@@ -169,7 +169,7 @@ function CardDetailPage() {
           <div className="mt-4 overflow-hidden rounded-xl border border-[var(--line)]">
             <table className="w-full text-left text-[11.5px]">
               <thead>
-                <tr className="bg-[var(--line)]/50 text-ink-muted">
+                <tr className="bg-[var(--canvas-deep)] text-ink-muted">
                   <th className="px-3 py-1.5 font-semibold">Finish</th>
                   <th className="px-3 py-1.5 text-right font-semibold">Low</th>
                   <th className="px-3 py-1.5 text-right font-semibold">Market</th>

@@ -205,7 +205,7 @@ function ExplorePage() {
                   <Link
                     to="/sets/$setId"
                     params={{ setId: set.id }}
-                    className="focus-ring flex items-center gap-3 rounded-xl px-1 py-3 hover:bg-[var(--line)]/50"
+                    className="focus-ring flex items-center gap-3 rounded-xl px-1 py-3 hover:bg-[var(--canvas-deep)]"
                   >
                     {set.logo ? (
                       <img src={set.logo} alt="" className="h-9 w-auto max-w-[72px] object-contain" loading="lazy" />

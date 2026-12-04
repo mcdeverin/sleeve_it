@@ -14,10 +14,10 @@ export default function GlassNavigation() {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center px-4 pb-[calc(env(safe-area-inset-bottom)+12px)]">
+    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center px-4 pb-[calc(env(safe-area-inset-bottom)+14px)]">
       <nav
         aria-label="Primary"
-        className="glass pointer-events-auto flex w-full max-w-[430px] items-center justify-between gap-0.5 rounded-[28px] px-2 py-2"
+        className="pointer-events-auto flex w-full max-w-[430px] items-center justify-between rounded-[28px] border border-[var(--line)] bg-[var(--track)] px-2 py-2 shadow-[0_14px_34px_-22px_rgba(0,0,0,0.45)] backdrop-blur-xl"
       >
         {ITEMS.map((item) => {
           const active = item.to === "/" ? pathname === "/" : pathname.startsWith(item.to);
@@ -29,9 +29,9 @@ export default function GlassNavigation() {
                 key={item.to}
                 to={item.to}
                 aria-label="Scan anything"
-                className="focus-ring -mt-7 flex h-[58px] w-[58px] shrink-0 items-center justify-center rounded-full bg-brand-deep text-white shadow-[0_18px_32px_-14px_rgba(38,59,50,0.9)] transition-transform duration-200 active:scale-95"
+                className="focus-ring -mt-6 flex h-[56px] w-[56px] shrink-0 items-center justify-center rounded-full bg-brand-deep text-white shadow-[0_12px_26px_-10px_rgba(0,0,0,0.6)] transition-transform duration-200 active:scale-95"
               >
-                <Icon className="h-[24px] w-[24px]" strokeWidth={1.7} />
+                <Icon className="h-[22px] w-[22px]" strokeWidth={1.9} />
               </Link>
             );
           }
@@ -41,11 +41,11 @@ export default function GlassNavigation() {
               key={item.to}
               to={item.to}
               className={cn(
-                "focus-ring flex flex-1 flex-col items-center gap-1 rounded-[20px] py-2 text-[10px] font-semibold tracking-[0.01em] transition-colors duration-200",
-                active ? "bg-[var(--seg-selected)] text-ink" : "text-ink-soft"
+                "focus-ring flex flex-1 flex-col items-center gap-1 rounded-[20px] py-1.5 text-[9.5px] font-semibold transition-colors duration-200",
+                active ? "text-ink" : "text-ink-muted"
               )}
             >
-              <Icon className="h-[18px] w-[18px]" strokeWidth={active ? 2 : 1.6} />
+              <Icon className="h-[19px] w-[19px]" strokeWidth={active ? 2.1 : 1.7} />
               <span>{item.label}</span>
             </Link>
           );

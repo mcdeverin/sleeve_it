@@ -6,11 +6,12 @@ export default function Wordmark({ className, to = "/" }) {
   return (
     <Link
       to={to}
-      className={cn("focus-ring inline-flex items-baseline gap-1.5 rounded-md", className)}
+      className={cn("focus-ring inline-flex items-baseline rounded-md", className)}
       aria-label={`${APP.name} home`}
     >
-      <span className="text-[15px] font-bold uppercase tracking-[0.34em] text-ink">{APP.wordmark}</span>
-      <span className="h-1.5 w-1.5 rounded-full bg-brand" aria-hidden />
+      <span className="font-display text-[24px] font-bold leading-none tracking-[-0.02em] text-ink">
+        {APP.wordmark}
+      </span>
     </Link>
   );
 }

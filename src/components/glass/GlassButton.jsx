@@ -2,10 +2,10 @@ import { cn } from "@/lib/utils";
 
 const VARIANTS = {
   primary:
-    "bg-brand-deep text-white shadow-[0_14px_30px_-16px_rgba(38,59,50,0.85)] hover:brightness-110 active:brightness-95",
-  glass: "glass text-ink hover:bg-[var(--glass-strong)]",
-  outline: "border border-[var(--line-strong)] text-ink hover:bg-[var(--line)]",
-  ghost: "text-ink-soft hover:text-ink hover:bg-[var(--line)]",
+    "bg-brand-deep text-white hover:opacity-90 active:opacity-80 shadow-[0_8px_20px_-14px_rgba(0,0,0,0.8)]",
+  glass: "border border-[var(--line)] bg-[var(--glass)] text-ink hover:bg-[var(--canvas-deep)]",
+  outline: "border border-[var(--line-strong)] text-ink hover:bg-[var(--track)]",
+  ghost: "text-ink-soft hover:text-ink hover:bg-[var(--track)]",
   danger: "text-negative hover:bg-negative/10",
 };
 

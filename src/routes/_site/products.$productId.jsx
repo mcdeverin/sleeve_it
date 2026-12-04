@@ -248,7 +248,7 @@ function ProductDetailPage() {
         {pullRates.length ? (
           <ul className="space-y-2">
             {pullRates.map((rate) => (
-              <li key={rate.id} className="rounded-xl bg-[var(--line)]/40 px-3 py-2">
+              <li key={rate.id} className="rounded-xl bg-[var(--canvas-deep)] px-3 py-2">
                 <div className="flex items-center justify-between text-[12px]">
                   <span className="font-semibold text-ink">{rate.rarity || rate.card_ref || "Rarity"}</span>
                   <span className="text-ink-soft">{(rate.probability * 100).toFixed(2)}%</span>

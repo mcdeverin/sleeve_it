@@ -4,7 +4,7 @@ import CardArt from "@/components/common/CardArt";
 import { formatMoney } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
-export default function ItemTile({ item, onSelect, selected = false }) {
+export default function ItemTile({ item, onSelect, selected = false, minimal = false }) {
   const price = item.personal_value != null ? item.personal_value : item.market_value;
   const value = price != null ? formatMoney(price * (item.quantity || 1)) : null;
   const isSealed = item.object_type === "sealed_product";
@@ -39,20 +39,28 @@ export default function ItemTile({ item, onSelect, selected = false }) {
           </span>
         ) : null}
         {onSelect && selected ? (
-          <span className="absolute left-1.5 top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-brand text-white">
+          <span className="absolute left-1.5 top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-brand-deep text-white">
             <Check className="h-3 w-3" strokeWidth={2.6} />
           </span>
         ) : null}
       </div>
       <div className="mt-2 px-0.5">
         <p className="truncate text-[12.5px] font-semibold text-ink">{item.title}</p>
-        <p className="mt-0.5 truncate text-[11px] text-ink-muted">
-          {item.set_name || (isSealed ? "Sealed product" : "Custom item")}
-          {item.card_number ? ` · ${item.card_number}` : ""}
-        </p>
-        <p className={cn("mt-1 text-[11.5px] font-semibold", value ? "text-ink-soft" : "text-ink-muted")}>
-          {value || "Unpriced"}
-        </p>
+        {minimal ? (
+          <p className="mt-0.5 truncate text-[11px] text-ink-muted">
+            {item.card_number || (isSealed ? "Sealed" : "Custom")}
+          </p>
+        ) : (
+          <>
+            <p className="mt-0.5 truncate text-[11px] text-ink-muted">
+              {item.set_name || (isSealed ? "Sealed product" : "Custom item")}
+              {item.card_number ? ` · ${item.card_number}` : ""}
+            </p>
+            <p className={cn("mt-1 text-[11.5px] font-semibold", value ? "text-ink-soft" : "text-ink-muted")}>
+              {value || "Unpriced"}
+            </p>
+          </>
+        )}
       </div>
     </>
   );

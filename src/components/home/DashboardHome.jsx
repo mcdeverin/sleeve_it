@@ -1,234 +1,216 @@
+import { useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { ArrowRight, Box, Camera, ChevronRight, Sparkles } from "lucide-react";
-import GlassSurface from "@/components/glass/GlassSurface";
+import { ArrowRight, ChevronRight, Search, Sparkles } from "lucide-react";
 import GlassButton from "@/components/glass/GlassButton";
 import GlassSegmentedControl from "@/components/glass/GlassSegmentedControl";
 import ItemTile from "@/components/collection/ItemTile";
-import Stat from "@/components/common/Stat";
+import ValueSparkline from "@/components/home/ValueSparkline";
+import Wordmark from "@/components/layout/Wordmark";
+import AccountButton from "@/components/layout/AccountButton";
 import { formatMoney, itemValue } from "@/lib/format";
-import { useAuth } from "@/lib/AuthContext";
-import { useState } from "react";
+import { cn } from "@/lib/utils";
 
-function valueOf(items) {
-  return items.reduce((sum, item) => sum + itemValue(item), 0);
-}
+const TABS = [
+  { value: "all", label: "All" },
+  { value: "cards", label: "Cards" },
+  { value: "sealed", label: "Sealed" },
+  { value: "graded", label: "Graded" },
+];
+
+const TYPE_BY_TAB = { cards: "raw_card", sealed: "sealed_product", graded: "graded_card" };
 
 export default function DashboardHome({ items, sessions, loading }) {
-  const { user } = useAuth();
-  const [range, setRange] = useState("all");
+  const [tab, setTab] = useState("all");
 
-  const active = items.filter((item) => ["owned", "for_trade", "for_sale"].includes(item.status));
-  const cards = active.filter((item) => item.object_type === "raw_card");
-  const graded = active.filter((item) => item.object_type === "graded_card");
-  const sealed = active.filter((item) => item.object_type === "sealed_product");
-  const wishlist = items.filter((item) => item.status === "wishlist");
+  const active = useMemo(
+    () => items.filter((item) => ["owned", "for_trade", "for_sale"].includes(item.status)),
+    [items]
+  );
+
+  const counts = useMemo(
+    () => ({
+      cards: active.filter((item) => item.object_type === "raw_card").reduce((sum, item) => sum + (item.quantity || 1), 0),
+      sealed: active.filter((item) => item.object_type === "sealed_product").reduce((sum, item) => sum + (item.quantity || 1), 0),
+      graded: active.filter((item) => item.object_type === "graded_card").reduce((sum, item) => sum + (item.quantity || 1), 0),
+    }),
+    [active]
+  );
 
   const priced = active.filter((item) => item.market_value != null || item.personal_value != null);
-  const total = valueOf(priced);
-  const recent = [...active]
-    .sort((a, b) => new Date(b.created_date) - new Date(a.created_date))
-    .slice(0, 6);
+  const total = priced.reduce((sum, item) => sum + itemValue(item), 0);
 
-  const setProgress = Object.values(
-    active.reduce((acc, item) => {
-      if (!item.set_id || !item.set_total) return acc;
-      acc[item.set_id] = acc[item.set_id] || {
-        id: item.set_id,
-        name: item.set_name,
-        total: item.set_total,
-        cards: new Set(),
-      };
-      acc[item.set_id].cards.add(item.catalog_id || item.card_number || item.title);
-      return acc;
-    }, {})
-  )
-    .map((entry) => ({ ...entry, owned: entry.cards.size, pct: Math.round((entry.cards.size / entry.total) * 100) }))
-    .filter((entry) => entry.pct > 0 && entry.pct < 100)
-    .sort((a, b) => b.pct - a.pct)
-    .slice(0, 3);
+  const withCost = active.filter(
+    (item) => item.purchase_price != null && (item.market_value != null || item.personal_value != null)
+  );
+  const costBasis = withCost.reduce((sum, item) => sum + item.purchase_price * (item.quantity || 1), 0);
+  const currentBasis = withCost.reduce((sum, item) => sum + itemValue(item), 0);
+  const delta = withCost.length ? currentBasis - costBasis : null;
 
-  const firstName = (user?.full_name || "").split(" ")[0];
+  const series = useMemo(() => {
+    const now = new Date();
+    const buckets = [];
+    for (let index = 5; index >= 0; index -= 1) {
+      const date = new Date(now.getFullYear(), now.getMonth() - index, 1);
+      buckets.push({
+        key: `${date.getFullYear()}-${date.getMonth()}`,
+        label: date.toLocaleDateString("en-US", { month: "short", timeZone: "UTC" }),
+        added: 0,
+      });
+    }
+    const windowStart = new Date(now.getFullYear(), now.getMonth() - 5, 1).getTime();
+    let baseline = 0;
+    active.forEach((item) => {
+      const created = new Date(item.created_date);
+      if (Number.isNaN(created.getTime())) return;
+      if (created.getTime() < windowStart) {
+        baseline += itemValue(item);
+        return;
+      }
+      const bucket = buckets.find((entry) => entry.key === `${created.getFullYear()}-${created.getMonth()}`);
+      if (bucket) bucket.added += itemValue(item);
+    });
+    let running = baseline;
+    return buckets.map((bucket) => {
+      running += bucket.added;
+      return { label: bucket.label, value: running };
+    });
+  }, [active]);
+
+  const hasHistory = series.some((point) => point.value > 0);
+
+  const filtered = useMemo(() => {
+    const type = TYPE_BY_TAB[tab];
+    const list = type ? active.filter((item) => item.object_type === type) : active;
+    return [...list].sort((a, b) => new Date(b.created_date) - new Date(a.created_date)).slice(0, 6);
+  }, [active, tab]);
+
+  const heroValue =
+    active.length && priced.length
+      ? total.toLocaleString("en-US", {
+          style: "currency",
+          currency: "USD",
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2,
+        })
+      : "—";
 
   return (
     <div className="animate-fade-up">
-      <div className="mb-6 flex items-end justify-between gap-4">
-        <div>
-          <p className="eyebrow mb-1.5">{firstName ? `Welcome back, ${firstName}` : "Your collection"}</p>
-          <h1 className="serif text-[34px] leading-none text-ink">Today</h1>
+      <header className="mb-7 flex items-center justify-between">
+        <Wordmark />
+        <div className="flex items-center gap-2">
+          <Link
+            to="/explore"
+            aria-label="Search the catalogue"
+            className="focus-ring flex h-10 w-10 items-center justify-center rounded-full border border-[var(--line)] text-ink-soft transition-colors hover:text-ink"
+          >
+            <Search className="h-[18px] w-[18px]" strokeWidth={1.8} />
+          </Link>
+          <AccountButton />
         </div>
-        <Link
-          to="/scan"
-          className="focus-ring inline-flex items-center gap-1.5 rounded-full text-[12px] font-semibold text-ink-soft hover:text-ink"
-        >
-          <Camera className="h-3.5 w-3.5" /> Scan
-        </Link>
-      </div>
+      </header>
 
-      <GlassSurface className="overflow-hidden p-6">
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <p className="eyebrow">Estimated collection value</p>
-            <p className="serif mt-2 text-[46px] leading-none text-ink">
-              {priced.length ? formatMoney(total) : "—"}
-            </p>
-            <p className="mt-2 text-[11.5px] text-ink-muted">
-              {priced.length
-                ? `${priced.length} of ${active.length} items priced. Market estimates, not sale proceeds.`
-                : "No priced items yet. Values appear once a catalogue match has a market price."}
+      <section>
+        <p className="text-[12px] font-medium text-ink-soft">Collection value</p>
+        <div className="mt-1.5 flex items-start justify-between gap-4">
+          <div className="min-w-0">
+            <p className="text-[40px] font-bold leading-none tracking-[-0.03em] text-ink">{heroValue}</p>
+            {delta != null && Math.abs(delta) >= 0.01 ? (
+              <p className={cn("mt-2 text-[12.5px] font-semibold", delta >= 0 ? "text-positive" : "text-negative")}>
+                {delta >= 0 ? "+" : "−"}
+                {formatMoney(Math.abs(delta))} vs what you paid
+              </p>
+            ) : (
+              <p className="mt-2 text-[12px] text-ink-muted">
+                {active.length === 0
+                  ? "Nothing in your collection yet"
+                  : `${priced.length} of ${active.length} items priced`}
+              </p>
+            )}
+          </div>
+          <GlassButton as={Link} to="/scan" className="shrink-0 rounded-[14px] px-5" size="md">
+            <Sparkles className="h-4 w-4" strokeWidth={1.9} />
+            Scan
+          </GlassButton>
+        </div>
+
+        {hasHistory ? <ValueSparkline points={series} /> : null}
+        <p className="mt-3 text-[10.5px] leading-relaxed text-ink-muted">
+          {hasHistory
+            ? "Cumulative estimate of what you have added, valued at today's market prices. Not a price history."
+            : "A value trend appears once you have items to value. Nothing is estimated before then."}
+        </p>
+      </section>
+
+      <section className="mt-6 grid grid-cols-3 gap-2.5">
+        {[
+          { label: "Cards", value: counts.cards },
+          { label: "Sealed", value: counts.sealed },
+          { label: "Graded", value: counts.graded },
+        ].map((metric) => (
+          <div key={metric.label} className="rounded-[16px] border border-[var(--line)] px-3.5 py-3">
+            <p className="text-[10.5px] font-medium text-ink-muted">{metric.label}</p>
+            <p className="mt-2 text-[22px] font-bold leading-none tracking-tight text-ink">
+              {loading ? "—" : metric.value}
             </p>
           </div>
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-brand/15 text-brand-deep dark:text-brand">
-            <Sparkles className="h-5 w-5" strokeWidth={1.7} />
-          </span>
-        </div>
-
-        <div className="mt-6 grid grid-cols-3 gap-2">
-          <Stat label="Raw cards" value={loading ? "…" : cards.reduce((s, i) => s + (i.quantity || 1), 0)} />
-          <Stat label="Graded" value={loading ? "…" : graded.reduce((s, i) => s + (i.quantity || 1), 0)} />
-          <Stat label="Sealed" value={loading ? "…" : sealed.reduce((s, i) => s + (i.quantity || 1), 0)} />
-        </div>
-
-        <div className="mt-5">
-          <GlassSegmentedControl
-            value={range}
-            onChange={setRange}
-            compact
-            options={[
-              { value: "all", label: "Overview" },
-              { value: "sets", label: "Sets" },
-              { value: "wishlist", label: "Wishlist" },
-            ]}
-          />
-        </div>
-
-        <div className="mt-4">
-          {range === "all" ? (
-            <p className="text-[12px] leading-relaxed text-ink-soft">
-              Valuation history builds as prices are refreshed. Nothing here is reconstructed after the
-              fact, so a chart appears once there is more than one observation.
-            </p>
-          ) : null}
-
-          {range === "sets" ? (
-            setProgress.length ? (
-              <ul className="space-y-2.5">
-                {setProgress.map((entry) => (
-                  <li key={entry.id}>
-                    <Link
-                      to="/sets/$setId"
-                      params={{ setId: entry.id }}
-                      className="focus-ring block rounded-xl"
-                    >
-                      <div className="flex items-center justify-between text-[12px]">
-                        <span className="truncate font-semibold text-ink">{entry.name}</span>
-                        <span className="ml-2 shrink-0 text-ink-muted">
-                          {entry.owned}/{entry.total}
-                        </span>
-                      </div>
-                      <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-[var(--line)]">
-                        <div className="h-full rounded-full bg-brand" style={{ width: `${entry.pct}%` }} />
-                      </div>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="text-[12px] leading-relaxed text-ink-soft">
-                Set progress appears when you own cards from a catalogue set.
-              </p>
-            )
-          ) : null}
-
-          {range === "wishlist" ? (
-            wishlist.length ? (
-              <div className="flex items-center justify-between">
-                <p className="text-[12.5px] text-ink-soft">
-                  {wishlist.length} {wishlist.length === 1 ? "item" : "items"} on your wishlist
-                </p>
-                <Link to="/collection" className="text-[12px] font-semibold text-ink">
-                  View
-                </Link>
-              </div>
-            ) : (
-              <p className="text-[12px] text-ink-soft">Nothing on your wishlist yet.</p>
-            )
-          ) : null}
-        </div>
-      </GlassSurface>
+        ))}
+      </section>
 
       {sessions?.length ? (
-        <Link to="/scan" search={{ session: sessions[0].id }} className="focus-ring mt-4 block">
-          <GlassSurface className="flex items-center justify-between gap-3 px-5 py-4">
+        <Link to="/scan" search={{ session: sessions[0].id }} className="focus-ring mt-3 block">
+          <div className="flex items-center justify-between gap-3 rounded-[16px] border border-[var(--line)] px-4 py-3">
             <div className="min-w-0">
-              <p className="text-[13px] font-semibold text-ink">Unfinished scan</p>
-              <p className="truncate text-[11.5px] text-ink-muted">
+              <p className="text-[12.5px] font-semibold text-ink">Unfinished scan</p>
+              <p className="truncate text-[11px] text-ink-muted">
                 {sessions[0].detection_count || 0} detected items waiting for review
               </p>
             </div>
             <ChevronRight className="h-4 w-4 shrink-0 text-ink-muted" />
-          </GlassSurface>
+          </div>
         </Link>
       ) : null}
 
       <section className="mt-9">
-        <div className="mb-3 flex items-baseline justify-between">
-          <h2 className="text-[15px] font-semibold text-ink">Recently added</h2>
-          {active.length ? (
-            <Link to="/collection" className="text-[12px] font-semibold text-ink-soft hover:text-ink">
-              All items
-            </Link>
-          ) : null}
+        <div className="flex items-baseline justify-between">
+          <h2 className="text-[15px] font-semibold text-ink">Collection</h2>
+          <Link to="/collection" className="text-[12px] font-medium text-ink-soft hover:text-ink">
+            View all
+          </Link>
         </div>
 
-        {loading ? (
-          <div className="grid grid-cols-3 gap-3 sm:grid-cols-6">
-            {Array.from({ length: 6 }).map((_, index) => (
-              <div key={index} className="aspect-[5/7] animate-pulse rounded-xl bg-[var(--line)]" />
-            ))}
-          </div>
-        ) : recent.length ? (
-          <div className="grid grid-cols-3 gap-3 sm:grid-cols-6">
-            {recent.map((item) => (
-              <ItemTile key={item.id} item={item} />
-            ))}
-          </div>
-        ) : (
-          <GlassSurface className="flex flex-col items-center px-6 py-12 text-center">
-            <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand/15 text-brand-deep dark:text-brand">
-              <Box className="h-5 w-5" strokeWidth={1.6} />
-            </span>
-            <h3 className="mt-4 text-[15px] font-semibold text-ink">Your collection is empty</h3>
-            <p className="mt-1.5 max-w-xs text-[12.5px] leading-relaxed text-ink-soft">
-              Start with one photograph of your binder page. Everything on it can be identified in a
-              single pass.
-            </p>
-            <GlassButton as={Link} to="/scan" className="mt-5">
-              Scan your first card
-              <ArrowRight className="h-4 w-4" />
-            </GlassButton>
-          </GlassSurface>
-        )}
-      </section>
+        <GlassSegmentedControl className="mt-3" value={tab} onChange={setTab} options={TABS} />
 
-      <section className="mt-9 grid gap-3 sm:grid-cols-2">
-        <Link to="/explore" className="focus-ring block">
-          <GlassSurface className="flex h-full items-center justify-between gap-3 px-5 py-4">
-            <div>
-              <p className="text-[13px] font-semibold text-ink">Browse the catalogue</p>
-              <p className="text-[11.5px] text-ink-muted">Sets, cards and sealed products</p>
+        <div className="mt-4">
+          {loading ? (
+            <div className="grid grid-cols-3 gap-3 sm:grid-cols-6">
+              {Array.from({ length: 3 }).map((_, index) => (
+                <div key={index} className="aspect-[5/7] animate-pulse rounded-xl bg-[var(--canvas-deep)]" />
+              ))}
             </div>
-            <ChevronRight className="h-4 w-4 text-ink-muted" />
-          </GlassSurface>
-        </Link>
-        <Link to="/insights" className="focus-ring block">
-          <GlassSurface className="flex h-full items-center justify-between gap-3 px-5 py-4">
-            <div>
-              <p className="text-[13px] font-semibold text-ink">Collection insights</p>
-              <p className="text-[11.5px] text-ink-muted">Value, spending and duplicates</p>
+          ) : filtered.length ? (
+            <div className="grid grid-cols-3 gap-3 sm:grid-cols-4">
+              {filtered.map((item) => (
+                <ItemTile key={item.id} item={item} minimal />
+              ))}
             </div>
-            <ChevronRight className="h-4 w-4 text-ink-muted" />
-          </GlassSurface>
-        </Link>
+          ) : (
+            <div className="flex flex-col items-center rounded-[18px] border border-dashed border-[var(--line-strong)] px-6 py-12 text-center">
+              <p className="text-[14px] font-semibold text-ink">
+                {active.length ? "Nothing in this category yet" : "Your collection is empty"}
+              </p>
+              <p className="mt-1.5 max-w-xs text-[12px] leading-relaxed text-ink-soft">
+                {active.length
+                  ? "Switch tabs, or scan something new to add it here."
+                  : "Start with one photograph of a binder page. Everything on it can be identified in a single pass."}
+              </p>
+              <GlassButton as={Link} to="/scan" className="mt-5 rounded-[14px]">
+                Scan your first card
+                <ArrowRight className="h-4 w-4" />
+              </GlassButton>
+            </div>
+          )}
+        </div>
       </section>
     </div>
   );

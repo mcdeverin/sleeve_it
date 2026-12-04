@@ -123,19 +123,19 @@ function OpeningSessionPage() {
         </p>
 
         <div className="mt-4 grid grid-cols-3 gap-2">
-          <div className="rounded-xl bg-[var(--line)]/40 px-3 py-2">
+          <div className="rounded-xl bg-[var(--canvas-deep)] px-3 py-2">
             <p className="text-[10px] uppercase tracking-[0.12em] text-ink-muted">Pulls</p>
             <p className="mt-0.5 text-[16px] font-semibold text-ink">
               {pulls.reduce((sum, pull) => sum + (pull.quantity || 1), 0)}
             </p>
           </div>
-          <div className="rounded-xl bg-[var(--line)]/40 px-3 py-2">
+          <div className="rounded-xl bg-[var(--canvas-deep)] px-3 py-2">
             <p className="text-[10px] uppercase tracking-[0.12em] text-ink-muted">Pull value</p>
             <p className="mt-0.5 text-[16px] font-semibold text-ink">
               {pricedPulls ? formatMoney(pullValue) : "Unpriced"}
             </p>
           </div>
-          <div className="rounded-xl bg-[var(--line)]/40 px-3 py-2">
+          <div className="rounded-xl bg-[var(--canvas-deep)] px-3 py-2">
             <p className="text-[10px] uppercase tracking-[0.12em] text-ink-muted">Cost</p>
             <p className="mt-0.5 text-[16px] font-semibold text-ink">
               {session.purchase_cost != null ? formatMoney(session.purchase_cost) : "—"}

@@ -3,7 +3,7 @@ import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 
 /**
- * Rounded translucent segmented control with an elevated selected segment.
+ * Segmented control: light track, elevated white selected segment.
  */
 export default function GlassSegmentedControl({ options, value, onChange, className, compact = false }) {
   const id = useId();
@@ -11,7 +11,7 @@ export default function GlassSegmentedControl({ options, value, onChange, classN
   return (
     <div
       role="tablist"
-      className={cn("glass flex w-full items-center gap-1 rounded-full p-1", className)}
+      className={cn("flex w-full items-center gap-1 rounded-full bg-[var(--track)] p-1", className)}
     >
       {options.map((option) => {
         const active = option.value === value;
@@ -31,7 +31,7 @@ export default function GlassSegmentedControl({ options, value, onChange, classN
             {active && (
               <motion.span
                 layoutId={`seg-${id}`}
-                className="absolute inset-0 -z-0 rounded-full bg-[var(--seg-selected)] shadow-[0_6px_16px_-8px_rgba(24,38,32,0.5)]"
+                className="absolute inset-0 -z-0 rounded-full bg-[var(--seg-selected)] shadow-[0_2px_6px_rgba(0,0,0,0.10)]"
                 transition={{ type: "spring", stiffness: 420, damping: 34 }}
               />
             )}

@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap");
 
 @tailwind base;
 @tailwind components;
@@ -8,59 +8,60 @@
   :root {
     color-scheme: light;
 
-    /* Foil palette */
-    --canvas: #f5f5f2;
-    --canvas-deep: #ebece6;
-    --ink: #202825;
-    --ink-soft: #68736e;
-    --ink-muted: #929b96;
-    --brand: #789587;
-    --brand-deep: #263b32;
-    --line: rgba(35, 48, 42, 0.08);
-    --line-strong: rgba(35, 48, 42, 0.16);
+    /* Sleeve It palette */
+    --canvas: #ffffff;
+    --canvas-deep: #f4f4f4;
+    --track: #f2f2f2;
+    --ink: #111111;
+    --ink-soft: #565656;
+    --ink-muted: #9a9a9a;
+    --brand: #111111;
+    --brand-deep: #111111;
+    --line: rgba(17, 17, 17, 0.09);
+    --line-strong: rgba(17, 17, 17, 0.16);
 
-    --glass: rgba(255, 255, 255, 0.65);
-    --glass-strong: rgba(255, 255, 255, 0.82);
-    --glass-solid: #fafaf7;
-    --glass-border: rgba(255, 255, 255, 0.75);
-    --glass-shadow: 0 20px 44px -22px rgba(24, 38, 32, 0.3), 0 2px 8px -4px rgba(24, 38, 32, 0.1);
-    --seg-selected: rgba(255, 255, 255, 0.96);
+    --glass: rgba(255, 255, 255, 0.86);
+    --glass-strong: rgba(255, 255, 255, 0.96);
+    --glass-solid: #ffffff;
+    --glass-border: rgba(17, 17, 17, 0.07);
+    --glass-shadow: 0 1px 2px rgba(17, 17, 17, 0.04), 0 10px 30px -22px rgba(17, 17, 17, 0.28);
+    --seg-selected: #ffffff;
 
-    --positive: #397d5c;
-    --negative: #b45e5e;
-    --warning: #b48c48;
+    --positive: #1f7a3d;
+    --negative: #b4453f;
+    --warning: #a8762a;
 
     /* shadcn bridge */
-    --background: 60 13% 95%;
-    --foreground: 158 11% 14%;
+    --background: 0 0% 100%;
+    --foreground: 0 0% 7%;
     --card: 0 0% 100%;
-    --card-foreground: 158 11% 14%;
+    --card-foreground: 0 0% 7%;
     --popover: 0 0% 100%;
-    --popover-foreground: 158 11% 14%;
-    --primary: 158 22% 19%;
-    --primary-foreground: 60 13% 96%;
-    --secondary: 60 8% 92%;
-    --secondary-foreground: 158 11% 14%;
-    --muted: 60 8% 92%;
-    --muted-foreground: 152 4% 44%;
-    --accent: 60 8% 93%;
-    --accent-foreground: 158 22% 19%;
-    --destructive: 0 36% 54%;
+    --popover-foreground: 0 0% 7%;
+    --primary: 0 0% 7%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 0 0% 96%;
+    --secondary-foreground: 0 0% 7%;
+    --muted: 0 0% 96%;
+    --muted-foreground: 0 0% 40%;
+    --accent: 0 0% 96%;
+    --accent-foreground: 0 0% 7%;
+    --destructive: 0 45% 47%;
     --destructive-foreground: 0 0% 100%;
-    --border: 150 8% 88%;
-    --input: 150 8% 88%;
-    --ring: 151 12% 53%;
+    --border: 0 0% 90%;
+    --input: 0 0% 90%;
+    --ring: 0 0% 7%;
 
-    --chart-1: 151 12% 53%;
-    --chart-2: 154 22% 19%;
-    --chart-3: 38 43% 49%;
-    --chart-4: 151 37% 36%;
-    --chart-5: 0 36% 54%;
+    --chart-1: 0 0% 7%;
+    --chart-2: 0 0% 30%;
+    --chart-3: 0 0% 50%;
+    --chart-4: 145 60% 30%;
+    --chart-5: 0 0% 70%;
 
-    --radius: 1.125rem;
-    --font-heading: "Manrope", ui-sans-serif, system-ui, sans-serif;
-    --font-body: "Manrope", ui-sans-serif, system-ui, sans-serif;
-    --font-display: "Instrument Serif", "Iowan Old Style", Georgia, serif;
+    --radius: 1rem;
+    --font-heading: "Manrope", ui-sans-serif, system-ui, -apple-system, sans-serif;
+    --font-body: "Manrope", ui-sans-serif, system-ui, -apple-system, sans-serif;
+    --font-display: "Playfair Display", "Iowan Old Style", Georgia, serif;
     --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
 
     --sidebar-background: 0 0% 98%;
@@ -76,46 +77,47 @@
   .dark {
     color-scheme: dark;
 
-    --canvas: #101412;
-    --canvas-deep: #080b09;
-    --ink: #edf0ed;
-    --ink-soft: #9ba6a1;
-    --ink-muted: #6f7a75;
-    --brand: #8aa99a;
-    --brand-deep: #305043;
+    --canvas: #0c0c0c;
+    --canvas-deep: #161616;
+    --track: #1b1b1b;
+    --ink: #f4f4f4;
+    --ink-soft: #a6a6a6;
+    --ink-muted: #757575;
+    --brand: #f4f4f4;
+    --brand-deep: #2e2e2e;
     --line: rgba(255, 255, 255, 0.1);
     --line-strong: rgba(255, 255, 255, 0.18);
 
-    --glass: rgba(30, 37, 33, 0.62);
-    --glass-strong: rgba(24, 30, 27, 0.84);
-    --glass-solid: #161b18;
-    --glass-border: rgba(255, 255, 255, 0.1);
-    --glass-shadow: 0 22px 48px -24px rgba(0, 0, 0, 0.8), 0 2px 8px -4px rgba(0, 0, 0, 0.5);
-    --seg-selected: rgba(255, 255, 255, 0.14);
+    --glass: rgba(22, 22, 22, 0.78);
+    --glass-strong: rgba(18, 18, 18, 0.94);
+    --glass-solid: #141414;
+    --glass-border: rgba(255, 255, 255, 0.08);
+    --glass-shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 14px 34px -24px rgba(0, 0, 0, 0.9);
+    --seg-selected: #2a2a2a;
 
-    --positive: #6fbf95;
+    --positive: #5fbf85;
     --negative: #d98a8a;
     --warning: #d8b273;
 
-    --background: 150 10% 7%;
-    --foreground: 120 5% 93%;
-    --card: 150 8% 10%;
-    --card-foreground: 120 5% 93%;
-    --popover: 150 8% 10%;
-    --popover-foreground: 120 5% 93%;
-    --primary: 120 5% 93%;
-    --primary-foreground: 150 10% 8%;
-    --secondary: 150 6% 15%;
-    --secondary-foreground: 120 5% 93%;
-    --muted: 150 6% 15%;
-    --muted-foreground: 140 4% 62%;
-    --accent: 150 6% 16%;
-    --accent-foreground: 120 5% 93%;
-    --destructive: 0 40% 60%;
+    --background: 0 0% 5%;
+    --foreground: 0 0% 96%;
+    --card: 0 0% 8%;
+    --card-foreground: 0 0% 96%;
+    --popover: 0 0% 8%;
+    --popover-foreground: 0 0% 96%;
+    --primary: 0 0% 96%;
+    --primary-foreground: 0 0% 5%;
+    --secondary: 0 0% 12%;
+    --secondary-foreground: 0 0% 96%;
+    --muted: 0 0% 12%;
+    --muted-foreground: 0 0% 64%;
+    --accent: 0 0% 13%;
+    --accent-foreground: 0 0% 96%;
+    --destructive: 0 45% 60%;
     --destructive-foreground: 0 0% 100%;
-    --border: 150 6% 18%;
-    --input: 150 6% 18%;
-    --ring: 151 20% 60%;
+    --border: 0 0% 16%;
+    --input: 0 0% 16%;
+    --ring: 0 0% 80%;
   }
 }
 
@@ -134,7 +136,7 @@
   }
 
   ::selection {
-    background: color-mix(in srgb, var(--brand) 35%, transparent);
+    background: color-mix(in srgb, var(--ink) 14%, transparent);
   }
 
   h1,
@@ -149,8 +151,8 @@
   .glass {
     background-color: var(--glass);
     border: 1px solid var(--glass-border);
-    -webkit-backdrop-filter: blur(22px) saturate(180%);
-    backdrop-filter: blur(22px) saturate(180%);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    backdrop-filter: blur(14px) saturate(140%);
     box-shadow: var(--glass-shadow);
   }
 
@@ -159,21 +161,21 @@
   }
 
   .glass-quiet {
-    box-shadow: 0 1px 2px -1px rgba(24, 38, 32, 0.12);
+    box-shadow: none;
   }
 
   .serif {
     font-family: var(--font-display);
-    font-weight: 400;
-    letter-spacing: -0.01em;
+    font-weight: 700;
+    letter-spacing: -0.015em;
   }
 
   .eyebrow {
-    @apply text-[10px] font-semibold uppercase tracking-[0.18em] text-ink-muted;
+    @apply text-[10px] font-semibold uppercase tracking-[0.16em] text-ink-muted;
   }
 
   .focus-ring {
-    @apply outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--canvas)];
+    @apply outline-none focus-visible:ring-2 focus-visible:ring-[var(--ink)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--canvas)];
   }
 
   .no-scrollbar {
@@ -203,11 +205,11 @@
 /* Toasts */
 [data-sonner-toast].foil-toast {
   background-color: var(--glass-strong) !important;
-  border: 1px solid var(--glass-border) !important;
+  border: 1px solid var(--line) !important;
   color: var(--ink) !important;
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
-  backdrop-filter: blur(20px) saturate(180%);
-  border-radius: 18px !important;
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  backdrop-filter: blur(14px) saturate(140%);
+  border-radius: 16px !important;
   box-shadow: var(--glass-shadow) !important;
 }
 

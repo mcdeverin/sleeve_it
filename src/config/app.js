@@ -3,7 +3,7 @@
  */
 export const APP = {
   name: "Sleeve It",
-  wordmark: "SLEEVE IT",
+  wordmark: "sleeve it.",
   tagline: "Scan everything. Enter almost nothing.",
   description:
     "A collector's companion for Pokémon cards, graded slabs and sealed products. Identify, organise, value and understand what you own.",

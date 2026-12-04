@@ -300,7 +300,7 @@ function CollectionPage() {
                     className={cn(
                       "focus-ring flex h-5 w-5 shrink-0 items-center justify-center rounded-full border",
                       selected.includes(item.id)
-                        ? "border-brand bg-brand text-white"
+                        ? "border-brand-deep bg-brand-deep text-white"
                         : "border-[var(--line-strong)]"
                     )}
                   >

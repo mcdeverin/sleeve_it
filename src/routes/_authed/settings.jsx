@@ -212,7 +212,7 @@ function SettingsPage() {
           </div>
         </div>
 
-        <label className="mt-4 flex items-start gap-2.5 rounded-xl bg-[var(--line)]/40 px-3 py-2.5">
+        <label className="mt-4 flex items-start gap-2.5 rounded-xl bg-[var(--canvas-deep)] px-3 py-2.5">
           <input
             type="checkbox"
             checked={form.contribution_opt_in}

@@ -143,7 +143,7 @@ function SetDetailPage() {
                   }`}
             </p>
 
-            <div className="mt-4 rounded-2xl bg-[var(--line)]/40 p-4">
+            <div className="mt-4 rounded-2xl bg-[var(--canvas-deep)] p-4">
               <p className="eyebrow mb-2">Complete my set within a budget</p>
               <div className="flex gap-2">
                 <input
