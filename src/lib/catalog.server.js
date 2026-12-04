@@ -9,7 +9,6 @@ import { secrets } from "base44:runtime";
  */
 
 const BASE = "https://api.pokemontcg.io/v2";
-const CACHE_TTL = 60_000;
 const cache = new Map();
 
 function apiKey() {
@@ -74,9 +73,11 @@ async function request(path, attempt = 0) {
   }
 }
 
-async function cached(key, loader) {
+// Card and set records change rarely, so they are held longer to keep request
+// volume inside the provider's anonymous rate limit.
+async function cached(key, loader, ttl = 120_000) {
   const hit = cache.get(key);
-  if (hit && Date.now() - hit.at < CACHE_TTL) return hit.value;
+  if (hit && Date.now() - hit.at < ttl) return hit.value;
   const value = await loader();
   if (cache.size > 120) cache.clear();
   cache.set(key, { at: Date.now(), value });
@@ -197,15 +198,19 @@ export async function searchCatalogCards({ term, setId, rarity, page = 1, pageSi
 }
 
 export async function getCatalogCard(cardId) {
-  const payload = await cached(`card:${cardId}`, () => request(`/cards/${encodeURIComponent(cardId)}`));
+  const payload = await cached(`card:${cardId}`, () => request(`/cards/${encodeURIComponent(cardId)}`), 600_000);
   return normalizeCard(payload?.data);
 }
 
 export async function listCatalogSets() {
-  return cached("sets", async () => {
-    const payload = await request("/sets?orderBy=-releaseDate&pageSize=120");
-    return (payload?.data || []).map(normalizeSet).filter(Boolean);
-  });
+  return cached(
+    "sets",
+    async () => {
+      const payload = await request("/sets?orderBy=-releaseDate&pageSize=120");
+      return (payload?.data || []).map(normalizeSet).filter(Boolean);
+    },
+    600_000
+  );
 }
 
 export async function getSetWithCards(setId, page = 1) {
@@ -222,7 +227,7 @@ export async function getSetWithCards(setId, page = 1) {
       totalCount: cardsPayload?.totalCount ?? 0,
       page,
     };
-  });
+  }, 600_000);
 }
 
 export function catalogProviderStatus() {
@@ -232,7 +237,7 @@ export function catalogProviderStatus() {
     configured,
     note: configured
       ? "An API key is configured, so requests run at the keyed rate limit."
-      : "Running without an API key, so the provider applies a lower daily request limit. Add POKEMONTCG_API_KEY in Secrets to raise it.",
+      : "Running without an API key. Cards, sets and prices still load, but the provider's anonymous limit is lower, so lookups can be throttled during heavy browsing. Add POKEMONTCG_API_KEY later from the app dashboard's Secrets page to raise it.",
     covers: "English-language cards, set metadata, TCGplayer and Cardmarket market prices.",
   };
 }
