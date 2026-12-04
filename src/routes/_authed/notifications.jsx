@@ -11,7 +11,7 @@ import { useAuth } from "@/lib/AuthContext";
 import { base44 } from "@/api/base44Client";
 
 export const Route = createFileRoute("/_authed/notifications")({
-  head: () => ({ meta: [{ title: "Alerts — Sleeve" }] }),
+  head: () => ({ meta: [{ title: "Alerts — Sleeve It" }] }),
   component: NotificationsPage,
 });
 
@@ -74,7 +74,7 @@ function NotificationsPage() {
         <EmptyState
           icon={BellRing}
           title="No alerts yet"
-          description="Sleeve checks for new set releases and market moves once a day. Anything worth knowing lands here."
+          description="Sleeve It checks for new set releases and market moves once a day. Anything worth knowing lands here."
           action={
             <GlassButton as={Link} to="/settings" variant="outline">
               Choose what you get

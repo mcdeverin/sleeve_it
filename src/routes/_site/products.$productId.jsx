@@ -183,7 +183,7 @@ function ProductDetailPage() {
 
         <p className="mt-4 flex items-start gap-1.5 text-[11px] leading-relaxed text-ink-muted">
           <Info className="mt-0.5 h-3 w-3 shrink-0" />
-          Sealed market value is not published for this product. Sleeve never shows an estimate as
+          Sealed market value is not published for this product. Sleeve It never shows an estimate as
           if it were a real price.
         </p>
       </GlassSurface>
@@ -266,7 +266,7 @@ function ProductDetailPage() {
           </ul>
         ) : (
           <p className="text-[12.5px] leading-relaxed text-ink-soft">
-            Pull-rate data unavailable. Sleeve does not estimate probabilities without a published
+            Pull-rate data unavailable. Sleeve It does not estimate probabilities without a published
             sample.
           </p>
         )}
