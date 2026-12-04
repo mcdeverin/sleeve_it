@@ -179,6 +179,7 @@ function ExplorePage() {
           ) : (
             <EmptyState
               icon={SearchX}
+              artwork="discover"
               title="No cards matched"
               description={
                 parsed.maxPrice != null || parsed.yearBefore

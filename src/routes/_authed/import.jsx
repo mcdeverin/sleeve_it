@@ -1,7 +1,8 @@
 import { useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, CheckCircle2, FileUp, Loader2, Upload } from "lucide-react";
+import { ArrowLeft, CheckCircle2, Loader2, Upload } from "lucide-react";
+import Artwork from "@/components/artwork/Artwork";
 import GlassSurface from "@/components/glass/GlassSurface";
 import GlassButton from "@/components/glass/GlassButton";
 import GlassToolbar from "@/components/glass/GlassToolbar";
@@ -195,9 +196,7 @@ function ImportPage() {
 
       <GlassSurface className="p-6">
         <label className="flex cursor-pointer flex-col items-center rounded-[20px] border border-dashed border-[var(--line-strong)] px-5 py-10 text-center">
-          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-brand/15 text-brand-deep dark:text-brand">
-            <FileUp className="h-5 w-5" strokeWidth={1.7} />
-          </span>
+          <Artwork name="import" size="inline" />
           <span className="mt-3 text-[14px] font-semibold text-ink">
             {fileName || "Choose a CSV file"}
           </span>

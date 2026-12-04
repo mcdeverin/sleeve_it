@@ -509,6 +509,7 @@ function ScanPage() {
           ) : (
             <EmptyState
               icon={AlertTriangle}
+              artwork="scanner"
               title="Nothing identifiable in this photograph"
               description="Try again with better light, less glare, or one object per frame. You can also add the item manually."
               action={
@@ -523,7 +524,11 @@ function ScanPage() {
           )}
 
           <div className="mt-5 space-y-2">
-            <GlassButton className="w-full" onClick={confirmAll} disabled={saving || !detections.length}>
+            <GlassButton
+              className={`w-full ${saving ? "sleeve-shimmer relative overflow-hidden" : ""}`}
+              onClick={confirmAll}
+              disabled={saving || !detections.length}
+            >
               {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
               {saving
                 ? "Saving…"

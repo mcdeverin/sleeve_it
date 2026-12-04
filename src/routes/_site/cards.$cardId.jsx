@@ -139,7 +139,7 @@ function CardDetailPage() {
         <div className="flex items-start justify-between gap-3">
           <div>
             <p className="eyebrow">Market price</p>
-            <p className="serif mt-1.5 text-[32px] leading-none text-ink">
+            <p className="mt-1.5 font-heading text-[32px] font-bold leading-none tracking-[-0.03em] text-ink">
               {formatPrice(price) || "Unpriced"}
             </p>
             {price ? (

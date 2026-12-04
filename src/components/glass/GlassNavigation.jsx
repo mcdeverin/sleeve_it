@@ -17,7 +17,7 @@ export default function GlassNavigation() {
     <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center px-4 pb-[calc(env(safe-area-inset-bottom)+14px)]">
       <nav
         aria-label="Primary"
-        className="pointer-events-auto flex w-full max-w-[430px] items-center justify-between rounded-[28px] border border-[var(--line)] bg-[var(--track)] px-2 py-2 shadow-[0_14px_34px_-22px_rgba(0,0,0,0.45)] backdrop-blur-xl"
+        className="pointer-events-auto flex w-full max-w-[430px] items-center justify-between rounded-[28px] border border-[var(--glass-border)] bg-[var(--glass)] px-2 py-2 shadow-[0_14px_34px_-22px_rgba(25,25,27,0.4)] backdrop-blur-xl backdrop-saturate-150"
       >
         {ITEMS.map((item) => {
           const active = item.to === "/" ? pathname === "/" : pathname.startsWith(item.to);
@@ -41,7 +41,7 @@ export default function GlassNavigation() {
               key={item.to}
               to={item.to}
               className={cn(
-                "focus-ring flex flex-1 flex-col items-center gap-1 rounded-[20px] py-1.5 text-[9.5px] font-semibold transition-colors duration-200",
+                "focus-ring flex min-h-[44px] flex-1 flex-col items-center justify-center gap-1 rounded-[20px] py-2 text-[9.5px] font-semibold transition-colors duration-200",
                 active ? "text-ink" : "text-ink-muted"
               )}
             >

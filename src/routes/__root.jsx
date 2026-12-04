@@ -5,6 +5,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { AuthProvider } from "@/lib/AuthContext";
 import { ThemeProvider } from "@/lib/theme";
 import { APP } from "@/config/app";
+import { APP_ICON } from "@/components/artwork/artwork-assets";
 import { Base44Scripts } from "base44:document";
 import appCss from "@/index.css?url";
 
@@ -15,10 +16,12 @@ export const Route = createRootRoute({
       { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
       { title: `${APP.name} — ${APP.tagline}` },
       { name: "description", content: APP.description },
-      { name: "theme-color", content: "#F5F5F2" },
+      { name: "theme-color", content: "#FAFAFA" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
+      { rel: "icon", type: "image/png", href: APP_ICON },
+      { rel: "apple-touch-icon", href: APP_ICON },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
     ],
@@ -38,7 +41,7 @@ function RootComponent() {
           position="top-center"
           toastOptions={{
             classNames: {
-              toast: "foil-toast",
+              toast: "sleeve-toast",
               description: "text-ink-soft",
             },
           }}

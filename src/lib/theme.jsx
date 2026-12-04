@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 
 const ThemeContext = createContext({ theme: "system", setTheme: () => {} });
-const STORAGE_KEY = "foil-theme";
+const STORAGE_KEY = "sleeve-theme";
 
 export function ThemeProvider({ children }) {
   const [theme, setThemeState] = useState("system");

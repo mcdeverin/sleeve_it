@@ -4,6 +4,7 @@ import { ArrowRight, ChevronRight, Search, Sparkles } from "lucide-react";
 import GlassButton from "@/components/glass/GlassButton";
 import GlassSegmentedControl from "@/components/glass/GlassSegmentedControl";
 import ItemTile from "@/components/collection/ItemTile";
+import Artwork from "@/components/artwork/Artwork";
 import ValueSparkline from "@/components/home/ValueSparkline";
 import Wordmark from "@/components/layout/Wordmark";
 import AccountButton from "@/components/layout/AccountButton";
@@ -197,7 +198,8 @@ export default function DashboardHome({ items, sessions, loading }) {
               ))}
             </div>
           ) : (
-            <div className="flex flex-col items-center rounded-[18px] border border-dashed border-[var(--line-strong)] px-6 py-12 text-center">
+            <div className="flex flex-col items-center rounded-[18px] border border-dashed border-[var(--line-strong)] px-6 py-10 text-center">
+              <Artwork name="empty-collection" size="compact" className="mb-5" />
               <p className="text-[14px] font-semibold text-ink">
                 {active.length ? "Nothing in this category yet" : "Your collection is empty"}
               </p>

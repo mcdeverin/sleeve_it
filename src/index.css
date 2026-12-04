@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap");
 
 @tailwind base;
 @tailwind components;
@@ -8,23 +8,31 @@
   :root {
     color-scheme: light;
 
-    /* Sleeve It palette */
+    /* Sleeve palette — Obsidian, Porcelain, Silver, and the iridescent family */
     --canvas: #ffffff;
-    --canvas-deep: #f4f4f4;
-    --track: #f2f2f2;
-    --ink: #111111;
-    --ink-soft: #565656;
-    --ink-muted: #9a9a9a;
-    --brand: #111111;
-    --brand-deep: #111111;
-    --line: rgba(17, 17, 17, 0.09);
-    --line-strong: rgba(17, 17, 17, 0.16);
+    --canvas-deep: #fafafa;
+    --porcelain: #fafafa;
+    --track: #f1f1f2;
+    --ink: #19191b;
+    --ink-soft: #737373;
+    --ink-muted: #9c9c9f;
+    --brand: #19191b;
+    --brand-deep: #19191b;
+    --line: #e5e5e5;
+    --line-strong: #d6d6d9;
+    --silver: #c7cbd2;
 
-    --glass: rgba(255, 255, 255, 0.86);
-    --glass-strong: rgba(255, 255, 255, 0.96);
+    /* Signature iridescent material — artwork, scanner feedback, special moments only */
+    --prism: #d9c8f3;
+    --ice: #d5eaf1;
+    --champagne: #e6d6bb;
+    --opal: #c7e4e2;
+
+    --glass: rgba(255, 255, 255, 0.72);
+    --glass-strong: rgba(255, 255, 255, 0.9);
     --glass-solid: #ffffff;
-    --glass-border: rgba(17, 17, 17, 0.07);
-    --glass-shadow: 0 1px 2px rgba(17, 17, 17, 0.04), 0 10px 30px -22px rgba(17, 17, 17, 0.28);
+    --glass-border: rgba(25, 25, 27, 0.07);
+    --glass-shadow: 0 1px 2px rgba(25, 25, 27, 0.04), 0 14px 34px -26px rgba(25, 25, 27, 0.4);
     --seg-selected: #ffffff;
 
     --positive: #1f7a3d;
@@ -33,35 +41,35 @@
 
     /* shadcn bridge */
     --background: 0 0% 100%;
-    --foreground: 0 0% 7%;
+    --foreground: 240 4% 10%;
     --card: 0 0% 100%;
-    --card-foreground: 0 0% 7%;
+    --card-foreground: 240 4% 10%;
     --popover: 0 0% 100%;
-    --popover-foreground: 0 0% 7%;
-    --primary: 0 0% 7%;
+    --popover-foreground: 240 4% 10%;
+    --primary: 240 4% 10%;
     --primary-foreground: 0 0% 100%;
     --secondary: 0 0% 96%;
-    --secondary-foreground: 0 0% 7%;
+    --secondary-foreground: 240 4% 10%;
     --muted: 0 0% 96%;
-    --muted-foreground: 0 0% 40%;
+    --muted-foreground: 0 0% 45%;
     --accent: 0 0% 96%;
-    --accent-foreground: 0 0% 7%;
+    --accent-foreground: 240 4% 10%;
     --destructive: 0 45% 47%;
     --destructive-foreground: 0 0% 100%;
     --border: 0 0% 90%;
     --input: 0 0% 90%;
-    --ring: 0 0% 7%;
+    --ring: 240 4% 10%;
 
-    --chart-1: 0 0% 7%;
-    --chart-2: 0 0% 30%;
-    --chart-3: 0 0% 50%;
+    --chart-1: 240 4% 10%;
+    --chart-2: 240 4% 30%;
+    --chart-3: 240 4% 52%;
     --chart-4: 145 60% 30%;
-    --chart-5: 0 0% 70%;
+    --chart-5: 240 4% 72%;
 
     --radius: 1rem;
-    --font-heading: "Manrope", ui-sans-serif, system-ui, -apple-system, sans-serif;
-    --font-body: "Manrope", ui-sans-serif, system-ui, -apple-system, sans-serif;
-    --font-display: "Playfair Display", "Iowan Old Style", Georgia, serif;
+    --font-heading: "Geist", "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+    --font-body: "Geist", "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+    --font-display: "Geist", "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
     --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
 
     --sidebar-background: 0 0% 98%;
@@ -77,46 +85,53 @@
   .dark {
     color-scheme: dark;
 
-    --canvas: #0c0c0c;
-    --canvas-deep: #161616;
-    --track: #1b1b1b;
-    --ink: #f4f4f4;
-    --ink-soft: #a6a6a6;
-    --ink-muted: #757575;
-    --brand: #f4f4f4;
-    --brand-deep: #2e2e2e;
-    --line: rgba(255, 255, 255, 0.1);
-    --line-strong: rgba(255, 255, 255, 0.18);
+    --canvas: #111113;
+    --canvas-deep: #19191b;
+    --porcelain: #19191b;
+    --track: #232326;
+    --ink: #fafafa;
+    --ink-soft: #a1a1a6;
+    --ink-muted: #717176;
+    --brand: #fafafa;
+    --brand-deep: #fafafa;
+    --line: rgba(255, 255, 255, 0.11);
+    --line-strong: rgba(255, 255, 255, 0.2);
+    --silver: #4a4a51;
 
-    --glass: rgba(22, 22, 22, 0.78);
-    --glass-strong: rgba(18, 18, 18, 0.94);
-    --glass-solid: #141414;
-    --glass-border: rgba(255, 255, 255, 0.08);
-    --glass-shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 14px 34px -24px rgba(0, 0, 0, 0.9);
-    --seg-selected: #2a2a2a;
+    --prism: #4b4160;
+    --ice: #33474f;
+    --champagne: #4d4536;
+    --opal: #2f4a48;
+
+    --glass: rgba(25, 25, 27, 0.68);
+    --glass-strong: rgba(17, 17, 19, 0.9);
+    --glass-solid: #19191b;
+    --glass-border: rgba(255, 255, 255, 0.09);
+    --glass-shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 16px 38px -26px rgba(0, 0, 0, 0.9);
+    --seg-selected: #2e2e33;
 
     --positive: #5fbf85;
     --negative: #d98a8a;
     --warning: #d8b273;
 
-    --background: 0 0% 5%;
-    --foreground: 0 0% 96%;
-    --card: 0 0% 8%;
-    --card-foreground: 0 0% 96%;
-    --popover: 0 0% 8%;
-    --popover-foreground: 0 0% 96%;
-    --primary: 0 0% 96%;
-    --primary-foreground: 0 0% 5%;
-    --secondary: 0 0% 12%;
-    --secondary-foreground: 0 0% 96%;
-    --muted: 0 0% 12%;
-    --muted-foreground: 0 0% 64%;
-    --accent: 0 0% 13%;
-    --accent-foreground: 0 0% 96%;
+    --background: 240 4% 7%;
+    --foreground: 0 0% 98%;
+    --card: 240 4% 10%;
+    --card-foreground: 0 0% 98%;
+    --popover: 240 4% 10%;
+    --popover-foreground: 0 0% 98%;
+    --primary: 0 0% 98%;
+    --primary-foreground: 240 4% 7%;
+    --secondary: 240 3% 14%;
+    --secondary-foreground: 0 0% 98%;
+    --muted: 240 3% 14%;
+    --muted-foreground: 240 4% 64%;
+    --accent: 240 3% 15%;
+    --accent-foreground: 0 0% 98%;
     --destructive: 0 45% 60%;
     --destructive-foreground: 0 0% 100%;
-    --border: 0 0% 16%;
-    --input: 0 0% 16%;
+    --border: 240 3% 18%;
+    --input: 240 3% 18%;
     --ring: 0 0% 80%;
   }
 }
@@ -133,17 +148,24 @@
   body {
     @apply bg-canvas text-ink font-body antialiased;
     text-rendering: optimizeLegibility;
+    font-feature-settings: "cv01" 1, "ss01" 1;
   }
 
   ::selection {
-    background: color-mix(in srgb, var(--ink) 14%, transparent);
+    background: color-mix(in srgb, var(--prism) 55%, transparent);
   }
 
   h1,
   h2,
   h3,
   h4 {
-    @apply font-heading tracking-tight;
+    @apply font-heading tracking-[-0.02em];
+  }
+
+  /* Visible focus for keyboard users on every interactive element. */
+  :focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
   }
 }
 
@@ -151,8 +173,8 @@
   .glass {
     background-color: var(--glass);
     border: 1px solid var(--glass-border);
-    -webkit-backdrop-filter: blur(14px) saturate(140%);
-    backdrop-filter: blur(14px) saturate(140%);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    backdrop-filter: blur(18px) saturate(160%);
     box-shadow: var(--glass-shadow);
   }
 
@@ -162,12 +184,6 @@
 
   .glass-quiet {
     box-shadow: none;
-  }
-
-  .serif {
-    font-family: var(--font-display);
-    font-weight: 700;
-    letter-spacing: -0.015em;
   }
 
   .eyebrow {
@@ -194,6 +210,121 @@
   .hairline-b {
     border-bottom: 1px solid var(--line);
   }
+
+  /* Iridescent material — reserved for artwork, scanner feedback and special moments. */
+  .iridescent {
+    background-image: linear-gradient(
+      135deg,
+      var(--prism) 0%,
+      var(--ice) 38%,
+      var(--opal) 68%,
+      var(--champagne) 100%
+    );
+  }
+
+  .iridescent-text {
+    background-image: linear-gradient(120deg, var(--prism), var(--ice) 45%, var(--champagne));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .iridescent-ring {
+    position: relative;
+  }
+
+  .iridescent-ring::after {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    padding: 1px;
+    background-image: linear-gradient(135deg, var(--prism), var(--ice), var(--opal), var(--champagne));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+}
+
+/* Signature motion — brief, purposeful, and fully disabled by prefers-reduced-motion below. */
+@keyframes sleeve-shimmer {
+  0% {
+    transform: translateX(-120%);
+    opacity: 0;
+  }
+  40% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateX(120%);
+    opacity: 0;
+  }
+}
+
+@keyframes sleeve-align {
+  0% {
+    transform: translate3d(0, -10px, 0) scale(1.04);
+    opacity: 0;
+  }
+  60% {
+    transform: translate3d(0, 2px, 0) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes sleeve-slide-in {
+  0% {
+    transform: translateY(-14%) scale(0.96);
+    opacity: 0;
+  }
+  100% {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes sleeve-pulse {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.sleeve-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background-image: linear-gradient(
+    100deg,
+    transparent 20%,
+    color-mix(in srgb, var(--prism) 70%, transparent) 40%,
+    color-mix(in srgb, var(--ice) 80%, transparent) 50%,
+    color-mix(in srgb, var(--champagne) 70%, transparent) 60%,
+    transparent 80%
+  );
+  animation: sleeve-shimmer 1.1s ease-out 1;
+}
+
+.sleeve-align {
+  animation: sleeve-align 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.sleeve-slide-in {
+  animation: sleeve-slide-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.sleeve-pulse {
+  animation: sleeve-pulse 1.8s ease-in-out infinite;
 }
 
 @supports not ((backdrop-filter: blur(2px)) or (-webkit-backdrop-filter: blur(2px))) {
@@ -203,14 +334,23 @@
 }
 
 /* Toasts */
-[data-sonner-toast].foil-toast {
+[data-sonner-toast].sleeve-toast {
   background-color: var(--glass-strong) !important;
   border: 1px solid var(--line) !important;
   color: var(--ink) !important;
-  -webkit-backdrop-filter: blur(14px) saturate(140%);
-  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  backdrop-filter: blur(18px) saturate(160%);
   border-radius: 16px !important;
   box-shadow: var(--glass-shadow) !important;
+}
+
+/* Opaque, high-contrast alternative when the OS asks for reduced transparency. */
+@media (prefers-reduced-transparency: reduce) {
+  .glass {
+    background-color: var(--glass-solid);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { ArrowRight, Camera, FileUp, ShieldCheck, Sparkles } from "lucide-react";
 import GlassSurface from "@/components/glass/GlassSurface";
 import GlassButton from "@/components/glass/GlassButton";
+import Artwork from "@/components/artwork/Artwork";
 import Wordmark from "@/components/layout/Wordmark";
 import ThemeToggle from "@/components/layout/ThemeToggle";
 import AccountButton from "@/components/layout/AccountButton";
@@ -20,17 +21,23 @@ export default function WelcomeScreen() {
         </div>
       </div>
 
-      <section className="max-w-xl">
-        <p className="eyebrow mb-4">{APP.tagline}</p>
-        <h1 className="serif text-[44px] leading-[1.03] text-ink sm:text-[60px]">
-          Everything you collect,
-          <br />
-          in one place.
-        </h1>
-        <p className="mt-5 max-w-md text-[15px] leading-relaxed text-ink-soft">
-          Point your camera at a card, a slab or a sealed box. {APP.name} identifies it against a
-          real catalogue, shows you what it is worth, and remembers what you already own.
-        </p>
+      <section className="flex flex-col gap-8 sm:flex-row sm:items-center sm:justify-between">
+        <div className="max-w-xl">
+          <p className="mb-3 text-[13px] font-medium text-ink-muted">{APP.tagline}</p>
+          <h1 className="font-heading text-[32px] font-bold leading-[1.08] tracking-[-0.03em] text-ink sm:text-[44px]">
+            Everything you collect,
+            <br />
+            in one place.
+          </h1>
+          <p className="mt-4 max-w-md text-[14.5px] leading-relaxed text-ink-soft">
+            Point your camera at a card, a slab or a sealed box. {APP.name} identifies it against a
+            real catalogue, shows you what it is worth, and remembers what you already own.
+          </p>
+          <p className="mt-3 text-[12px] font-medium text-ink-muted">{APP.promise}</p>
+        </div>
+        <div className="hidden sm:block">
+          <Artwork name="collection" size="onboarding" className="sleeve-align" />
+        </div>
       </section>
 
       <div className="mt-8 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap">

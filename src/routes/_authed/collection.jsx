@@ -253,6 +253,9 @@ function CollectionPage() {
         ) : filtered.length === 0 ? (
           <EmptyState
             icon={tab === "wishlist" ? Box : SearchX}
+            artwork={
+              items.length === 0 ? "collection" : tab === "wishlist" ? "wishlist" : undefined
+            }
             title={
               items.length === 0
                 ? "Nothing here yet"

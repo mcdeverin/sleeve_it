@@ -19,6 +19,7 @@ export default {
           DEFAULT: "var(--canvas)",
           deep: "var(--canvas-deep)",
         },
+        porcelain: "var(--porcelain)",
         ink: {
           DEFAULT: "var(--ink)",
           soft: "var(--ink-soft)",
@@ -29,6 +30,11 @@ export default {
           deep: "var(--brand-deep)",
         },
         line: "var(--line)",
+        silver: "var(--silver)",
+        prism: "var(--prism)",
+        ice: "var(--ice)",
+        champagne: "var(--champagne)",
+        opal: "var(--opal)",
         positive: "var(--positive)",
         negative: "var(--negative)",
         warning: "var(--warning)",
@@ -91,7 +97,7 @@ export default {
       },
       boxShadow: {
         glass: "var(--glass-shadow)",
-        lift: "0 16px 34px -18px rgba(24, 38, 32, 0.35)",
+        lift: "0 16px 34px -18px rgba(25, 25, 27, 0.35)",
       },
       keyframes: {
         "accordion-down": {

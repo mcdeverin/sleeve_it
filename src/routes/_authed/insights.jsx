@@ -109,6 +109,7 @@ function InsightsPage() {
         <GlassToolbar eyebrow="Analytics" title="Insights" />
         <EmptyState
           icon={Box}
+          artwork="insights"
           title="Nothing to analyse yet"
           description="Insights are built from your own items. Add a few cards and the numbers appear here."
           action={
@@ -132,7 +133,9 @@ function InsightsPage() {
 
       <GlassSurface className="p-6">
         <p className="eyebrow">Estimated collection value</p>
-        <p className="serif mt-2 text-[42px] leading-none text-ink">{formatMoney(totalValue)}</p>
+        <p className="mt-2 font-heading text-[40px] font-bold leading-none tracking-[-0.03em] text-ink">
+          {formatMoney(totalValue)}
+        </p>
         <p className="mt-2 text-[11.5px] leading-relaxed text-ink-muted">
           {priced.length} of {active.length} active items have a price. This is a market estimate, not
           realised profit.
