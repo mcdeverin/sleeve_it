@@ -1,0 +1,86 @@
+{
+  "name": "OpeningPull",
+  "type": "object",
+  "properties": {
+    "opening_session_id": {
+      "type": "string"
+    },
+    "catalog_id": {
+      "type": "string"
+    },
+    "card_title": {
+      "type": "string"
+    },
+    "set_id": {
+      "type": "string"
+    },
+    "set_name": {
+      "type": "string"
+    },
+    "card_number": {
+      "type": "string"
+    },
+    "rarity": {
+      "type": "string"
+    },
+    "image_url": {
+      "type": "string"
+    },
+    "market_value": {
+      "type": "number"
+    },
+    "quantity": {
+      "type": "integer",
+      "default": 1
+    },
+    "inventory_item_id": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "opening_session_id",
+    "card_title",
+    "quantity"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

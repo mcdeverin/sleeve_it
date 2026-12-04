@@ -1,0 +1,90 @@
+{
+  "name": "InventoryEvent",
+  "type": "object",
+  "properties": {
+    "inventory_item_id": {
+      "type": "string"
+    },
+    "event_type": {
+      "type": "string",
+      "enum": [
+        "created",
+        "updated",
+        "quantity_changed",
+        "status_changed",
+        "opened",
+        "reversed",
+        "deleted"
+      ],
+      "enumColors": [
+        "green",
+        "blue",
+        "blue",
+        "yellow",
+        "purple",
+        "gray",
+        "red"
+      ]
+    },
+    "quantity_change": {
+      "type": "integer"
+    },
+    "from_status": {
+      "type": "string"
+    },
+    "to_status": {
+      "type": "string"
+    },
+    "note": {
+      "type": "string"
+    },
+    "related_session_id": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "inventory_item_id",
+    "event_type"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,114 @@
+{
+  "name": "ScanDetection",
+  "type": "object",
+  "properties": {
+    "scan_session_id": {
+      "type": "string"
+    },
+    "image_uri": {
+      "type": "string"
+    },
+    "object_type": {
+      "type": "string"
+    },
+    "extracted": {
+      "type": "object"
+    },
+    "candidate_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "confirmed_catalog_id": {
+      "type": "string"
+    },
+    "confirmed_title": {
+      "type": "string"
+    },
+    "confidence": {
+      "type": "string",
+      "enum": [
+        "matched",
+        "needs_review",
+        "unidentified"
+      ],
+      "enumColors": [
+        "green",
+        "yellow",
+        "red"
+      ]
+    },
+    "review_status": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "confirmed",
+        "saved_custom",
+        "dismissed"
+      ],
+      "enumColors": [
+        "yellow",
+        "green",
+        "blue",
+        "gray"
+      ]
+    },
+    "quantity": {
+      "type": "integer",
+      "default": 1
+    },
+    "bounding_box": {
+      "type": "object"
+    },
+    "inventory_item_id": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "scan_session_id",
+    "object_type",
+    "review_status"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

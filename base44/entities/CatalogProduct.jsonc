@@ -1,0 +1,114 @@
+{
+  "name": "CatalogProduct",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string"
+    },
+    "product_type": {
+      "type": "string"
+    },
+    "set_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "set_names": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "release_date": {
+      "type": "string"
+    },
+    "barcode": {
+      "type": "string"
+    },
+    "region": {
+      "type": "string"
+    },
+    "language": {
+      "type": "string"
+    },
+    "retail_price": {
+      "type": "number"
+    },
+    "retail_currency": {
+      "type": "string"
+    },
+    "image_url": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "pack_count": {
+      "type": "integer"
+    },
+    "promo_cards": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "accessories": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "pokemon_center_exclusive": {
+      "type": "boolean"
+    },
+    "variations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "components": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "source": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "published",
+        "draft"
+      ],
+      "enumColors": [
+        "green",
+        "gray"
+      ]
+    }
+  },
+  "required": [
+    "name",
+    "product_type"
+  ],
+  "rls": {
+    "read": {},
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

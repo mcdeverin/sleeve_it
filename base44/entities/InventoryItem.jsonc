@@ -1,0 +1,255 @@
+{
+  "name": "InventoryItem",
+  "type": "object",
+  "properties": {
+    "object_type": {
+      "type": "string",
+      "enum": [
+        "raw_card",
+        "graded_card",
+        "sealed_product",
+        "custom"
+      ],
+      "enumColors": [
+        "blue",
+        "purple",
+        "green",
+        "gray"
+      ]
+    },
+    "title": {
+      "type": "string"
+    },
+    "catalog_source": {
+      "type": "string"
+    },
+    "catalog_id": {
+      "type": "string"
+    },
+    "set_id": {
+      "type": "string"
+    },
+    "set_name": {
+      "type": "string"
+    },
+    "set_series": {
+      "type": "string"
+    },
+    "set_release_date": {
+      "type": "string"
+    },
+    "set_total": {
+      "type": "number"
+    },
+    "set_printed_total": {
+      "type": "number"
+    },
+    "card_number": {
+      "type": "string"
+    },
+    "rarity": {
+      "type": "string"
+    },
+    "artist": {
+      "type": "string"
+    },
+    "pokemon": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "language": {
+      "type": "string"
+    },
+    "finish": {
+      "type": "string"
+    },
+    "edition": {
+      "type": "string"
+    },
+    "variant_note": {
+      "type": "string"
+    },
+    "condition": {
+      "type": "string",
+      "enum": [
+        "not_assessed",
+        "near_mint",
+        "lightly_played",
+        "moderately_played",
+        "heavily_played",
+        "damaged"
+      ],
+      "enumColors": [
+        "gray",
+        "green",
+        "yellow",
+        "yellow",
+        "red",
+        "red"
+      ],
+      "default": "not_assessed"
+    },
+    "grading_company": {
+      "type": "string"
+    },
+    "grade": {
+      "type": "string"
+    },
+    "cert_number": {
+      "type": "string"
+    },
+    "quantity": {
+      "type": "integer",
+      "default": 1
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "owned",
+        "wishlist",
+        "for_trade",
+        "for_sale",
+        "sold",
+        "traded",
+        "opened",
+        "archived"
+      ],
+      "enumColors": [
+        "green",
+        "blue",
+        "yellow",
+        "purple",
+        "gray",
+        "gray",
+        "gray",
+        "gray"
+      ],
+      "default": "owned"
+    },
+    "purchase_price": {
+      "type": "number"
+    },
+    "purchase_currency": {
+      "type": "string"
+    },
+    "personal_value": {
+      "type": "number"
+    },
+    "market_value": {
+      "type": "number"
+    },
+    "market_value_source": {
+      "type": "string"
+    },
+    "market_value_updated": {
+      "type": "string"
+    },
+    "image_url": {
+      "type": "string"
+    },
+    "photo_uri": {
+      "type": "string"
+    },
+    "notes": {
+      "type": "string"
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "folder_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "purchase_id": {
+      "type": "string"
+    },
+    "opening_session_id": {
+      "type": "string"
+    },
+    "scan_session_id": {
+      "type": "string"
+    },
+    "verification": {
+      "type": "string",
+      "enum": [
+        "verified",
+        "unverified"
+      ],
+      "enumColors": [
+        "green",
+        "yellow"
+      ],
+      "default": "verified"
+    },
+    "confidence": {
+      "type": "string",
+      "enum": [
+        "matched",
+        "needs_review",
+        "unidentified"
+      ],
+      "enumColors": [
+        "green",
+        "yellow",
+        "red"
+      ]
+    },
+    "custom_fields": {
+      "type": "object"
+    }
+  },
+  "required": [
+    "title",
+    "object_type",
+    "status",
+    "quantity"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

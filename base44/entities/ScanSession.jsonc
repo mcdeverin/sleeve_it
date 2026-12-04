@@ -1,0 +1,100 @@
+{
+  "name": "ScanSession",
+  "type": "object",
+  "properties": {
+    "capture_type": {
+      "type": "string",
+      "enum": [
+        "camera",
+        "upload",
+        "batch",
+        "binder",
+        "barcode",
+        "receipt"
+      ],
+      "enumColors": [
+        "blue",
+        "blue",
+        "purple",
+        "purple",
+        "gray",
+        "gray"
+      ]
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "review",
+        "saved",
+        "paused",
+        "discarded"
+      ],
+      "enumColors": [
+        "yellow",
+        "green",
+        "blue",
+        "gray"
+      ]
+    },
+    "image_count": {
+      "type": "integer"
+    },
+    "detection_count": {
+      "type": "integer"
+    },
+    "saved_count": {
+      "type": "integer"
+    },
+    "note": {
+      "type": "string"
+    },
+    "completed_date": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "capture_type",
+    "status"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

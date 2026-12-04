@@ -1,0 +1,65 @@
+{
+  "name": "PullRateObservation",
+  "type": "object",
+  "properties": {
+    "set_id": {
+      "type": "string"
+    },
+    "set_name": {
+      "type": "string"
+    },
+    "product_ref": {
+      "type": "string"
+    },
+    "rarity": {
+      "type": "string"
+    },
+    "card_ref": {
+      "type": "string"
+    },
+    "sample_size": {
+      "type": "integer"
+    },
+    "observed_count": {
+      "type": "integer"
+    },
+    "probability": {
+      "type": "number"
+    },
+    "methodology": {
+      "type": "string"
+    },
+    "source": {
+      "type": "string"
+    },
+    "observed_at": {
+      "type": "string"
+    },
+    "limitations": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "set_id",
+    "source",
+    "probability"
+  ],
+  "rls": {
+    "read": {},
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
