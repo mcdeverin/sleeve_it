@@ -46,6 +46,22 @@
     "onboarding_complete": {
       "type": "boolean",
       "default": false
+    },
+    "notify_new_releases": {
+      "type": "boolean",
+      "default": true
+    },
+    "notify_value_changes": {
+      "type": "boolean",
+      "default": true
+    },
+    "notify_push": {
+      "type": "boolean",
+      "default": false
+    },
+    "value_alert_percent": {
+      "type": "number",
+      "default": 15
     }
   },
   "required": [

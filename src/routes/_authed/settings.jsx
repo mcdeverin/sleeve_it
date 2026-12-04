@@ -6,6 +6,7 @@ import GlassSurface from "@/components/glass/GlassSurface";
 import GlassButton from "@/components/glass/GlassButton";
 import GlassModal from "@/components/glass/GlassModal";
 import GlassToolbar from "@/components/glass/GlassToolbar";
+import NotificationSettings from "@/components/settings/NotificationSettings";
 import { notify } from "@/components/glass/GlassToast";
 import { useAuth } from "@/lib/AuthContext";
 import { useInventory, useUserProfile } from "@/hooks/useInventory";
@@ -81,6 +82,10 @@ function SettingsPage() {
       language: profile?.language || "en",
       time_zone: profile?.time_zone || "America/New_York",
       contribution_opt_in: Boolean(profile?.contribution_opt_in),
+      notify_new_releases: profile?.notify_new_releases !== false,
+      notify_value_changes: profile?.notify_value_changes !== false,
+      notify_push: Boolean(profile?.notify_push),
+      value_alert_percent: profile?.value_alert_percent || 15,
     });
   }, [profile, user]);
 
@@ -230,6 +235,8 @@ function SettingsPage() {
           {saving ? "Saving…" : "Save preferences"}
         </GlassButton>
       </GlassSurface>
+
+      <NotificationSettings form={form} set={set} onSave={save} saving={saving} />
 
       <GlassSurface className="mt-4 p-5">
         <p className="eyebrow mb-1">Your data</p>

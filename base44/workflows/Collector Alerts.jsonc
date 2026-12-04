@@ -1,0 +1,46 @@
+{
+  "description": "Once a day, files an alert for every collector about newly released sets and sharp market moves on the cards in their collection.",
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "scheduled",
+      "events": [],
+      "schedule_mode": "recurring",
+      "cron_expression": "0 9 * * *",
+      "one_time_date": null,
+      "timezone": "America/New_York",
+      "interval_value": null,
+      "interval_unit": null,
+      "interval_anchor": null,
+      "ends_type": "never",
+      "ends_on_date": null,
+      "ends_after_count": null
+    }
+  },
+  "name": "Collector Alerts",
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "collector_alerts",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "scan_alerts": {
+          "call": "invoke_server_route",
+          "with": {
+            "path": "/api/notifications/scan",
+            "method": "POST",
+            "body": {}
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Check releases and prices",
+            "description": "New sets and market moves"
+          }
+        }
+      }
+    ]
+  }
+}

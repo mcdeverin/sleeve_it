@@ -7,6 +7,7 @@ import ItemTile from "@/components/collection/ItemTile";
 import ValueSparkline from "@/components/home/ValueSparkline";
 import Wordmark from "@/components/layout/Wordmark";
 import AccountButton from "@/components/layout/AccountButton";
+import NotificationBell from "@/components/notifications/NotificationBell";
 import { formatMoney, itemValue } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
@@ -106,6 +107,7 @@ export default function DashboardHome({ items, sessions, loading }) {
           >
             <Search className="h-[18px] w-[18px]" strokeWidth={1.8} />
           </Link>
+          <NotificationBell />
           <AccountButton />
         </div>
       </header>
