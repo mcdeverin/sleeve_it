@@ -63,6 +63,10 @@
     },
     "inventory_item_id": {
       "type": "string"
+    },
+    "review_state": {
+      "type": "object",
+      "description": "The collector's review edits (match confirmation, quantity, condition, finish, grading, name, save choice, asking price in US dollars), kept so a paused scan resumes as it was left."
     }
   },
   "required": [

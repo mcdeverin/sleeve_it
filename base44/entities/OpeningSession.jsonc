@@ -32,12 +32,16 @@
       "type": "string",
       "enum": [
         "active",
+        "completing",
         "completed",
+        "reversing",
         "reversed"
       ],
       "enumColors": [
         "yellow",
+        "blue",
         "green",
+        "blue",
         "gray"
       ]
     },

@@ -23,6 +23,8 @@ const SCHEMA = {
           set_hint: { type: ["string", "null"] },
           rarity_hint: { type: ["string", "null"] },
           language: { type: ["string", "null"] },
+          finish: { type: ["string", "null"], enum: ["normal", "holo", "reverse_holo", null] },
+          first_edition: { type: ["boolean", "null"] },
           grading_company: { type: ["string", "null"] },
           grade: { type: ["string", "null"] },
           cert_number: { type: ["string", "null"] },
@@ -49,6 +51,10 @@ Hard rules:
 - Read the printed text: the card name at the top of the card, the collector number (for example "006/165"), the set code near the number, the grading label, the product name, the barcode digits.
 - card_name is the exact printed name including suffixes such as ex, V, VMAX, GX, VSTAR, and any owner prefix such as "Dark" or "Blaine's".
 - collector_number is only the number part, for example "006/165" or "TG12/TG30".
+- language is the language the card is printed in, for example "English" or "Japanese".
+- finish is "holo" when only the artwork is foil, "reverse_holo" when the card body around the artwork is foil, "normal" when nothing is foil. Return null unless it is obvious in the photo.
+- first_edition is true only when a 1st Edition stamp is visible.
+- Use kind "unknown" for an object you can see but cannot classify, and describe it in visible_text.
 - product_type for sealed items must be one of: booster_pack, sleeved_booster, booster_bundle, booster_box, elite_trainer_box, pokemon_center_etb, tin, mini_tin, collection_box, premium_collection, blister, theme_deck, battle_deck, other_sealed.
 - confidence reflects only how clearly the identifying text could be read: high, medium or low.
 - If two cards are the same card, return two objects only when there are genuinely two physical cards.
@@ -104,10 +110,33 @@ async function findCandidates(object) {
   }
 }
 
-function reviewState(bestScore, modelConfidence) {
-  if (bestScore >= 0.8 && modelConfidence !== "low") return "matched";
-  if (bestScore >= 0.3) return "needs_review";
-  return "unidentified";
+// Two different prints this close to the best score cannot be told apart from the photo.
+const AMBIGUOUS_MARGIN = 0.06;
+
+const isEnglish = (language) => !language || /^(en|eng|english)$/i.test(String(language).trim());
+
+function review(scored, object) {
+  const best = scored[0];
+  if (!best || best.score < 0.3) return { quality: "unidentified", reason: "unidentified" };
+  const rival = scored.find((entry) => entry.card.id !== best.card.id && best.score - entry.score <= AMBIGUOUS_MARGIN);
+  if (rival) return { quality: "needs_review", reason: "ambiguous" };
+  if (!isEnglish(object.language)) return { quality: "needs_review", reason: "language" };
+  if (best.score >= 0.8 && object.confidence !== "low") return { quality: "matched", reason: null };
+  return { quality: "needs_review", reason: "low_confidence" };
+}
+
+/**
+ * Recognition runs as the app (the AI integration needs it), so first prove the
+ * caller can open each photo with their own access: a file URI from another
+ * account is refused rather than read with app privileges.
+ */
+async function callerCanOpen(base44, fileUri) {
+  try {
+    const result = await base44.integrations.Core.CreateFileSignedUrl({ file_uri: fileUri, expires_in: 60 });
+    return Boolean(result?.signed_url);
+  } catch {
+    return false;
+  }
 }
 
 export async function recognizeObjects(base44, fileUris) {
@@ -115,6 +144,10 @@ export async function recognizeObjects(base44, fileUris) {
   const failures = [];
 
   for (const fileUri of fileUris) {
+    if (!(await callerCanOpen(base44, fileUri))) {
+      failures.push({ file_uri: fileUri, message: "This photo could not be opened with your account" });
+      continue;
+    }
     let payload;
     try {
       payload = await base44.asServiceRole.integrations.Core.InvokeLLM({
@@ -129,22 +162,28 @@ export async function recognizeObjects(base44, fileUris) {
 
     const objects = Array.isArray(payload?.objects) ? payload.objects : [];
     for (const object of objects) {
-      if (!object || object.kind === "unknown") continue;
+      if (!object) continue;
       const isCard = object.kind === "raw_card" || object.kind === "graded_card";
       const scored = isCard ? await findCandidates(object) : [];
       const best = scored[0] || null;
+      // Unknown objects stay in the review list so the collector can name or remove them.
+      const state = isCard
+        ? review(scored, object)
+        : object.kind === "receipt"
+          ? { quality: "unidentified", reason: null }
+          : object.kind === "sealed_product" && object.product_name
+            ? { quality: "needs_review", reason: "sealed" }
+            : { quality: "unidentified", reason: "unidentified" };
 
       detections.push({
         image_uri: fileUri,
         kind: object.kind,
         extracted: object,
         candidates: scored.map((entry) => entry.card),
-        match: best ? best.card : null,
-        quality: isCard
-          ? reviewState(best ? best.score : 0, object.confidence)
-          : object.product_name
-            ? "needs_review"
-            : "unidentified",
+        // An unidentified object has no match, even when a weak candidate exists.
+        match: best && state.quality !== "unidentified" ? best.card : null,
+        quality: state.quality,
+        review_reason: state.reason,
         quantity: 1,
       });
     }

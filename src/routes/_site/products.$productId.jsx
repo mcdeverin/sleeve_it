@@ -13,6 +13,7 @@ import { cardPrice } from "@/lib/catalog-client";
 import { useMoney } from "@/lib/MoneyContext";
 import { formatDate, productTypeLabel } from "@/lib/format";
 import { base44 } from "@/api/base44Client";
+import { ACTIVE_STATUSES } from "@/lib/collection-rules";
 import { useAuth } from "@/lib/AuthContext";
 import { notify } from "@/components/glass/GlassToast";
 
@@ -23,7 +24,7 @@ export const Route = createFileRoute("/_site/products/$productId")({
 function ProductDetailPage() {
   const money = useMoney();
   const { productId } = Route.useParams();
-  const { isAuthenticated, navigateToLogin } = useAuth();
+  const { user, isAuthenticated, navigateToLogin } = useAuth();
   const queryClient = useQueryClient();
   const getSet = useServerFn(getSetDetail);
   const [saving, setSaving] = useState(false);
@@ -51,10 +52,14 @@ function ProductDetailPage() {
   });
 
   const { data: owned = [] } = useQuery({
-    queryKey: ["inventory", "product", productId],
-    enabled: isAuthenticated,
+    queryKey: ["inventory", "product", user?.id, productId],
+    enabled: isAuthenticated && Boolean(user?.id),
     queryFn: async () => {
-      const page = await base44.entities.InventoryItem.filter({ catalog_id: productId }, { limit: 20 });
+      // Sealed copies held now; opened, sold and wishlist records are not on the shelf.
+      const page = await base44.entities.InventoryItem.filter(
+        { catalog_id: productId, created_by_id: user.id, status: { $in: ACTIVE_STATUSES } },
+        { limit: 100 }
+      );
       return page.items || [];
     },
   });

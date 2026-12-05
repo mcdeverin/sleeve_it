@@ -22,7 +22,7 @@ export const Route = createFileRoute("/_site/cards/$cardId")({
 function CardDetailPage() {
   const money = useMoney();
   const { cardId } = Route.useParams();
-  const { isAuthenticated, navigateToLogin } = useAuth();
+  const { user, isAuthenticated, navigateToLogin } = useAuth();
   const queryClient = useQueryClient();
   const getCard = useServerFn(getCardDetail);
   const [saving, setSaving] = useState(null);
@@ -33,10 +33,13 @@ function CardDetailPage() {
   });
 
   const { data: owned = [] } = useQuery({
-    queryKey: ["inventory", "card", cardId],
-    enabled: isAuthenticated,
+    queryKey: ["inventory", "card", user?.id, cardId],
+    enabled: isAuthenticated && Boolean(user?.id),
     queryFn: async () => {
-      const page = await base44.entities.InventoryItem.filter({ catalog_id: cardId }, { limit: 50 });
+      const page = await base44.entities.InventoryItem.filter(
+        { catalog_id: cardId, created_by_id: user.id, status: { $ne: "archived" } },
+        { limit: 100 }
+      );
       return page.items || [];
     },
   });

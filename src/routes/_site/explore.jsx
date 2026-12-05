@@ -17,6 +17,7 @@ import { useMoney } from "@/lib/MoneyContext";
 import { applyClientFilters, parseCatalogueQuery } from "@/lib/query-parse";
 import { formatDate } from "@/lib/format";
 import { base44 } from "@/api/base44Client";
+import { ownedCatalogIds } from "@/lib/inventory-client";
 import { useAuth } from "@/lib/AuthContext";
 import { APP } from "@/config/app";
 
@@ -33,7 +34,7 @@ export const Route = createFileRoute("/_site/explore")({
 const EXAMPLES = ["Charizard", "Illustration Rare", "Mew under $20", "Pikachu before 2005"];
 
 function ExplorePage() {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, user } = useAuth();
   const money = useMoney();
   const search = useServerFn(searchCatalogue);
   const setsFn = useServerFn(listSets);
@@ -73,7 +74,7 @@ function ExplorePage() {
     },
   });
 
-  const { data: owned } = useInventoryIndex(isAuthenticated);
+  const { data: owned } = useInventoryIndex(isAuthenticated, user?.id);
 
   useEffect(() => {
     setPage(1);
@@ -274,16 +275,11 @@ function ExplorePage() {
   );
 }
 
-function useInventoryIndex(enabled) {
+// Prints the collector actively holds, for the "owned" marks on results.
+function useInventoryIndex(enabled, userId) {
   return useQuery({
-    queryKey: ["inventory", "index"],
-    enabled,
-    queryFn: async () => {
-      const page = await base44.entities.InventoryItem.filter(
-        { status: { $ne: "archived" } },
-        { limit: 500 }
-      );
-      return new Set((page.items || []).map((item) => item.catalog_id).filter(Boolean));
-    },
+    queryKey: ["inventory", "index", userId],
+    enabled: enabled && Boolean(userId),
+    queryFn: () => ownedCatalogIds(base44, userId),
   });
 }

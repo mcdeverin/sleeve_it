@@ -14,6 +14,7 @@ import { useMoney } from "@/lib/MoneyContext";
 import { roundMoney } from "@/lib/money";
 import { cardPrice, priceSourceLabel } from "@/lib/catalog-client";
 import { base44 } from "@/api/base44Client";
+import { useAuth } from "@/lib/AuthContext";
 
 export const Route = createFileRoute("/_authed/items/$itemId")({
   component: ItemDetailPage,
@@ -24,15 +25,21 @@ function ItemDetailPage() {
   const { itemId } = Route.useParams();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const { user } = useAuth();
   const [form, setForm] = useState(null);
   const [saving, setSaving] = useState(false);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [signedPhoto, setSignedPhoto] = useState(null);
 
-  const { data: item, isLoading } = useQuery({
-    queryKey: ["inventory", "item", itemId],
-    queryFn: () => base44.entities.InventoryItem.get(itemId),
+  const { data: item, isPending } = useQuery({
+    queryKey: ["inventory", "item", user?.id, itemId],
+    enabled: Boolean(user?.id),
+    // Only the collector's own records open here, even for an admin.
+    queryFn: async () => {
+      const record = await base44.entities.InventoryItem.get(itemId);
+      return record && record.created_by_id === user.id ? record : null;
+    },
   });
 
   useEffect(() => {
@@ -73,6 +80,7 @@ function ItemDetailPage() {
       // Stored in US dollars, edited in the collector's currency.
       purchase_price: item.purchase_price != null ? roundMoney(money.fromUsd(item.purchase_price)) : "",
       personal_value: item.personal_value != null ? roundMoney(money.fromUsd(item.personal_value)) : "",
+      target_price: item.target_price != null ? roundMoney(money.fromUsd(item.target_price)) : "",
       notes: item.notes || "",
       tags: (item.tags || []).join(", "),
     });
@@ -93,6 +101,7 @@ function ItemDetailPage() {
         purchase_price: money.toUsd(form.purchase_price),
         purchase_currency: "USD",
         personal_value: money.toUsd(form.personal_value),
+        target_price: form.status === "wishlist" ? money.toUsd(form.target_price) : item.target_price ?? null,
         notes: form.notes || null,
         tags: form.tags
           ? form.tags.split(",").map((tag) => tag.trim()).filter(Boolean)
@@ -165,7 +174,7 @@ function ItemDetailPage() {
     navigate({ to: "/collection" });
   };
 
-  if (isLoading || !form) {
+  if (isPending || (item && !form)) {
     return <div className="h-72 animate-pulse rounded-[26px] bg-[var(--line)]" />;
   }
 
@@ -330,6 +339,19 @@ function ItemDetailPage() {
               className="w-full rounded-xl border border-[var(--line-strong)] bg-transparent px-2 py-2 text-[13px] text-ink"
             />
           </label>
+          {form.status === "wishlist" ? (
+            <label className="block">
+              <span className="eyebrow mb-1 block">Most you'd pay ({money.currency})</span>
+              <input
+                type="number"
+                step="0.01"
+                min="0"
+                value={form.target_price}
+                onChange={(event) => set({ target_price: event.target.value })}
+                className="w-full rounded-xl border border-[var(--line-strong)] bg-transparent px-2 py-2 text-[13px] text-ink"
+              />
+            </label>
+          ) : null}
           <label className="block">
             <span className="eyebrow mb-1 block">Your value ({money.currency})</span>
             <input
