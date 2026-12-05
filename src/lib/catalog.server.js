@@ -1,36 +1,45 @@
-import { secrets } from "base44:runtime";
-
 /**
  * Catalogue + pricing provider abstraction.
- * Provider: Pokémon TCG API (https://pokemontcg.io) — structured card records,
- * set metadata, and TCGplayer (USD) / Cardmarket (EUR) market prices.
+ * Provider: TCGdex (https://tcgdex.dev), a free, open-source Pokémon TCG
+ * database that needs no API key. It supplies card records, set metadata, and
+ * TCGplayer (USD) / Cardmarket (EUR) market prices on each card.
  * Swap this module to change providers; the rest of the app only reads the
  * normalised shapes produced here.
+ *
+ * TCGdex list endpoints return brief cards (id, number, name, image) without
+ * prices, so a page of results is filled in from each card's own record.
+ * Every request is cached here because TCGdex asks its users to keep volume
+ * considerate.
  */
 
-const BASE = "https://api.pokemontcg.io/v2";
-const cache = new Map();
+import { CARD_LOOKUP_BATCH } from "@/lib/catalog-client";
 
-function apiKey() {
-  try {
-    return secrets.get("POKEMONTCG_API_KEY") || null;
-  } catch {
-    return null;
-  }
-}
+const REST = "https://api.tcgdex.net/v2/en";
+const GRAPHQL = "https://api.tcgdex.net/v2/graphql";
+
+const MINUTE = 60_000;
+const HOUR = 60 * MINUTE;
+const CARD_TTL = HOUR; // prices refresh about once a day upstream
+const SET_TTL = 6 * HOUR;
+const SEARCH_TTL = 10 * MINUTE;
+const CACHE_LIMIT = 1500;
+const DETAIL_CONCURRENCY = 6;
+export const MAX_CARDS_PER_LOOKUP = CARD_LOOKUP_BATCH;
+
+// Pokémon TCG Pocket is a phone game: its sets are digital only, so they are
+// left out of a catalogue of physical cards.
+const DIGITAL_SERIES = new Set(["tcgp"]);
+
+const cache = new Map();
 
 const num = (value) => (typeof value === "number" && Number.isFinite(value) ? value : null);
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-async function requestOnce(path) {
+async function requestOnce(url, init) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 10000);
   try {
-    const key = apiKey();
-    const response = await fetch(`${BASE}${path}`, {
-      headers: key ? { "X-Api-Key": key } : {},
-      signal: controller.signal,
-    });
+    const response = await fetch(url, { ...init, signal: controller.signal });
     if (!response.ok) {
       const error = new Error(
         response.status === 404
@@ -53,14 +62,14 @@ async function requestOnce(path) {
   }
 }
 
-async function request(path, attempt = 0) {
+async function send(url, init, attempt = 0) {
   try {
-    return await requestOnce(path);
+    return await requestOnce(url, init);
   } catch (error) {
     const retryable = error.status === 502 || error.status === 503 || error.status === 504 || error.status === 429;
     if (retryable && attempt < 2) {
       await sleep(400 * (attempt + 1));
-      return request(path, attempt + 1);
+      return send(url, init, attempt + 1);
     }
     if (error.status === 404) throw error;
     const wrapped = new Error(
@@ -73,15 +82,78 @@ async function request(path, attempt = 0) {
   }
 }
 
-// Card and set records change rarely, so they are held longer to keep request
-// volume inside the provider's anonymous rate limit.
-async function cached(key, loader, ttl = 120_000) {
+const request = (path) => send(`${REST}${path}`);
+
+async function graphql(query) {
+  const payload = await send(GRAPHQL, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ query }),
+  });
+  if (!payload?.data) {
+    const error = new Error("The catalogue provider is unavailable right now.");
+    error.status = 502;
+    throw error;
+  }
+  return payload.data;
+}
+
+// A small LRU: Map keeps insertion order, so the first key is the oldest.
+// Failed loads are not cached, and concurrent callers share one request.
+async function cached(key, loader, ttl) {
   const hit = cache.get(key);
-  if (hit && Date.now() - hit.at < ttl) return hit.value;
-  const value = await loader();
-  if (cache.size > 120) cache.clear();
-  cache.set(key, { at: Date.now(), value });
-  return value;
+  if (hit && Date.now() - hit.at < ttl) {
+    cache.delete(key);
+    cache.set(key, hit);
+    return hit.value;
+  }
+  const pending = loader();
+  cache.set(key, { at: Date.now(), value: pending });
+  try {
+    const value = await pending;
+    cache.set(key, { at: Date.now(), value });
+    while (cache.size > CACHE_LIMIT) cache.delete(cache.keys().next().value);
+    return value;
+  } catch (error) {
+    cache.delete(key);
+    throw error;
+  }
+}
+
+async function mapLimit(items, limit, worker) {
+  const results = new Array(items.length);
+  let next = 0;
+  const run = async () => {
+    while (next < items.length) {
+      const index = next++;
+      results[index] = await worker(items[index], index);
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, run));
+  return results;
+}
+
+const asset = (base, suffix) => (base ? `${base}${suffix}` : null);
+const label = (value) => String(value).replace(/([a-z])(\d)/gi, "$1 $2").replace(/-/g, " ");
+const CATEGORY = { Pokemon: "Pokémon" };
+
+// The card id is "<set id>-<number>", and both parts may contain dashes.
+function setIdOf(card) {
+  if (card?.set?.id) return card.set.id;
+  if (card?.id && card?.localId && card.id.endsWith(`-${card.localId}`)) {
+    return card.id.slice(0, -(card.localId.length + 1));
+  }
+  return null;
+}
+
+// Collector numbers compare without leading zeros: "004" and "4" are the same card.
+const numberKey = (value) => String(value || "").toLowerCase().replace(/^0+(?=\d)/, "");
+
+function compareNumbers(a, b) {
+  const left = Number.parseInt(a, 10);
+  const right = Number.parseInt(b, 10);
+  if (Number.isFinite(left) && Number.isFinite(right) && left !== right) return left - right;
+  return String(a || "").localeCompare(String(b || ""), "en", { numeric: true });
 }
 
 export function normalizeSet(set) {
@@ -89,46 +161,57 @@ export function normalizeSet(set) {
   return {
     id: set.id,
     name: set.name,
-    series: set.series || null,
-    printedTotal: set.printedTotal ?? null,
-    total: set.total ?? null,
+    series: set.serie?.name || null,
+    printedTotal: set.cardCount?.official ?? null,
+    total: set.cardCount?.total ?? null,
     releaseDate: set.releaseDate || null,
-    symbol: set.images?.symbol || null,
-    logo: set.images?.logo || null,
-    code: set.ptcgoCode || null,
+    symbol: asset(set.symbol, ".png"),
+    logo: asset(set.logo, ".png"),
+    code: set.abbreviation?.official || set.tcgOnline || null,
   };
 }
 
-function normalizeTcgplayer(card) {
-  const prices = card?.tcgplayer?.prices;
+// Card records only carry a short set summary; the set list fills in the rest.
+function mergeSet(primary, fallback) {
+  if (!primary) return fallback || null;
+  if (!fallback) return primary;
+  const merged = { ...fallback };
+  for (const [key, value] of Object.entries(primary)) {
+    if (value != null) merged[key] = value;
+  }
+  return merged;
+}
+
+function normalizeTcgplayer(prices) {
   if (!prices) return null;
-  const variants = Object.entries(prices)
-    .map(([variant, entry]) => ({
-      variant,
-      market: num(entry?.market),
-      low: num(entry?.low),
-      mid: num(entry?.mid),
-      high: num(entry?.high),
+  const entries = Object.entries(prices)
+    .filter(([key, entry]) => key !== "unit" && key !== "updated" && entry && typeof entry === "object")
+    .map(([key, entry]) => ({
+      variant: label(key),
+      market: num(entry.marketPrice),
+      low: num(entry.lowPrice),
+      mid: num(entry.midPrice),
+      high: num(entry.highPrice),
+      productId: entry.productId ?? null,
     }))
     .filter((entry) => entry.market != null);
-  if (!variants.length) return null;
-  const best = variants.reduce((a, b) => (b.market > a.market ? b : a));
+  if (!entries.length) return null;
+  const best = entries.reduce((a, b) => (b.market > a.market ? b : a));
   return {
     source: "TCGplayer",
     currency: "USD",
     priceType: "market",
     market: best.market,
     variant: best.variant,
-    variants,
-    updatedAt: card?.tcgplayer?.updatedAt || null,
-    url: card?.tcgplayer?.url || null,
+    variants: entries.map(({ productId: _productId, ...entry }) => entry),
+    updatedAt: prices.updated || null,
+    url: best.productId ? `https://www.tcgplayer.com/product/${best.productId}` : null,
   };
 }
 
-function normalizeCardmarket(card) {
-  const prices = card?.cardmarket?.prices;
+function normalizeCardmarket(prices) {
   if (!prices) return null;
-  const market = num(prices.trendPrice) ?? num(prices.averageSellPrice);
+  const market = num(prices.trend) ?? num(prices.avg);
   if (market == null) return null;
   return {
     source: "Cardmarket",
@@ -137,107 +220,209 @@ function normalizeCardmarket(card) {
     market,
     variant: "default",
     variants: [],
-    updatedAt: card?.cardmarket?.updatedAt || null,
-    url: card?.cardmarket?.url || null,
+    updatedAt: prices.updated || null,
+    url: null,
   };
 }
 
-export function normalizeCard(card) {
+/**
+ * Works on a full card record and on a brief list entry. A brief entry has no
+ * rarity, artist or prices, so those come back empty until the card's own
+ * record is loaded (see getCatalogCards).
+ */
+export function normalizeCard(card, setInfo = null) {
   if (!card) return null;
   return {
     id: card.id,
     name: card.name,
-    number: card.number || null,
-    rarity: card.rarity || null,
-    artist: card.artist || null,
-    supertype: card.supertype || null,
-    subtypes: card.subtypes || [],
+    number: card.localId || null,
+    rarity: card.rarity && card.rarity !== "None" ? card.rarity : null,
+    artist: card.illustrator || null,
+    supertype: CATEGORY[card.category] || card.category || null,
+    subtypes: [card.stage, card.trainerType, card.energyType, card.suffix].filter(Boolean).map(label),
     types: card.types || [],
-    set: normalizeSet(card.set),
-    images: { small: card.images?.small || null, large: card.images?.large || null },
+    set: mergeSet(normalizeSet(card.set), setInfo),
+    images: { small: asset(card.image, "/low.webp"), large: asset(card.image, "/high.webp") },
     pricing: {
-      tcgplayer: normalizeTcgplayer(card),
-      cardmarket: normalizeCardmarket(card),
+      tcgplayer: normalizeTcgplayer(card.pricing?.tcgplayer),
+      cardmarket: normalizeCardmarket(card.pricing?.cardmarket),
     },
   };
 }
 
-function buildQuery({ term, setId, rarity }) {
-  const parts = [];
-  if (setId) parts.push(`set.id:${setId}`);
-  if (rarity) parts.push(`rarity:"${rarity}"`);
-  if (term) {
-    const clean = String(term).trim().replace(/["*]/g, "");
-    if (!clean) return parts.join(" ");
-    if (/^\d+$/.test(clean)) parts.push(`number:${clean}`);
-    else if (/\s/.test(clean)) parts.push(`name:"${clean}"`);
-    else parts.push(`name:${clean}*`);
-  }
-  return parts.join(" ");
+/** Every set, keyed by id, with a flag for digital-only sets. */
+async function setIndex() {
+  return cached(
+    "sets:index",
+    async () => {
+      const data = await graphql(
+        "{ sets { id name releaseDate logo symbol tcgOnline serie { id name } cardCount { official total } } }"
+      );
+      const index = new Map();
+      for (const set of data.sets || []) {
+        if (!set?.id) continue;
+        index.set(set.id, { set: normalizeSet(set), digital: DIGITAL_SERIES.has(set.serie?.id) });
+      }
+      return index;
+    },
+    SET_TTL
+  );
 }
 
-export async function searchCatalogCards({ term, setId, rarity, page = 1, pageSize = 24 }) {
-  const query = buildQuery({ term, setId, rarity });
-  const size = Math.min(pageSize || 24, 60);
-  const params = new URLSearchParams({
-    page: String(page),
-    pageSize: String(size),
-    orderBy: "-set.releaseDate",
-  });
-  if (query) params.set("q", query);
+const setInfoFor = (index, card) => index.get(setIdOf(card))?.set || null;
 
-  const payload = await cached(`search:${params.toString()}`, () => request(`/cards?${params.toString()}`));
+async function loadSetRecord(setId) {
+  return cached(`set:${setId}`, () => request(`/sets/${encodeURIComponent(setId)}`), SET_TTL);
+}
+
+async function loadCard(cardId, index) {
+  return cached(
+    `card:${cardId}`,
+    async () => {
+      const record = await request(`/cards/${encodeURIComponent(cardId)}`);
+      return normalizeCard(record, setInfoFor(index, record));
+    },
+    CARD_TTL
+  );
+}
+
+// Fills brief entries in from each card's record. A card whose record fails to
+// load keeps its brief details rather than failing the whole page.
+async function completeCards(briefs, index) {
+  return mapLimit(briefs, DETAIL_CONCURRENCY, async (brief) => {
+    try {
+      return await loadCard(brief.id, index);
+    } catch {
+      return normalizeCard(brief, setInfoFor(index, brief));
+    }
+  });
+}
+
+// The set code printed on modern cards (for example MEW) is only on the full
+// set record, so card recognition asks for it.
+async function addSetCodes(cards) {
+  const missing = [...new Set(cards.filter((card) => card.set?.id && !card.set.code).map((card) => card.set.id))];
+  const codes = new Map();
+  await mapLimit(missing, DETAIL_CONCURRENCY, async (setId) => {
+    try {
+      codes.set(setId, normalizeSet(await loadSetRecord(setId))?.code || null);
+    } catch {
+      codes.set(setId, null);
+    }
+  });
+  return cards.map((card) =>
+    codes.get(card.set?.id) ? { ...card, set: { ...card.set, code: codes.get(card.set.id) } } : card
+  );
+}
+
+function newestReleasedSet(index) {
+  const today = new Date().toISOString().slice(0, 10);
+  let newest = null;
+  for (const { set, digital } of index.values()) {
+    if (digital || !set.releaseDate || set.releaseDate > today) continue;
+    if (!newest || set.releaseDate > newest.releaseDate) newest = set;
+  }
+  return newest;
+}
+
+export async function searchCatalogCards({ term, setId, rarity, page = 1, pageSize = 24, withSetCodes = false }) {
+  const size = Math.min(pageSize || 24, 60);
+  const index = await setIndex();
+  const clean = String(term || "")
+    .trim()
+    .replace(/[*:"]/g, "")
+    .replace(/\s+/g, " ");
+  const numberOnly = /^\d+$/.test(clean);
+
+  const params = new URLSearchParams();
+  if (clean) {
+    if (numberOnly) params.set("localId", numberKey(clean));
+    // Short terms match the start of the name; longer ones match anywhere,
+    // so "charizard" also finds "Dark Charizard".
+    else if (clean.length < 3) params.set("name", `like:${clean}*`);
+    else params.set("name", clean);
+  }
+  if (setId) params.set("set.id", `eq:${setId}`);
+  if (rarity) params.set("rarity", rarity);
+  if (![...params.keys()].length) {
+    const newest = newestReleasedSet(index);
+    if (newest) params.set("set.id", `eq:${newest.id}`);
+  }
+
+  const matches = await cached(
+    `search:${params.toString()}`,
+    async () => {
+      const list = await request(`/cards?${params.toString()}`);
+      const wanted = numberOnly ? numberKey(clean) : null;
+      return (Array.isArray(list) ? list : [])
+        .filter((card) => !index.get(setIdOf(card))?.digital)
+        .filter((card) => !wanted || numberKey(card.localId) === wanted)
+        .map((card) => ({ card, set: setInfoFor(index, card) }))
+        .sort(
+          (a, b) =>
+            String(b.set?.releaseDate || "").localeCompare(String(a.set?.releaseDate || "")) ||
+            compareNumbers(a.card.localId, b.card.localId)
+        )
+        .map(({ card }) => card);
+    },
+    SEARCH_TTL
+  );
+
+  const start = (Math.max(1, page) - 1) * size;
+  let cards = await completeCards(matches.slice(start, start + size), index);
+  if (withSetCodes) cards = await addSetCodes(cards);
 
   return {
-    cards: (payload?.data || []).map(normalizeCard).filter(Boolean),
+    cards: cards.filter(Boolean),
     page,
     pageSize: size,
-    count: payload?.count ?? 0,
-    totalCount: payload?.totalCount ?? 0,
+    count: cards.length,
+    totalCount: matches.length,
   };
 }
 
 export async function getCatalogCard(cardId) {
-  const payload = await cached(`card:${cardId}`, () => request(`/cards/${encodeURIComponent(cardId)}`), 600_000);
-  return normalizeCard(payload?.data);
+  return loadCard(cardId, await setIndex());
+}
+
+/** Full records (with prices) for up to MAX_CARDS_PER_LOOKUP cards, in the order asked. */
+export async function getCatalogCards(cardIds) {
+  const ids = [...new Set(cardIds)].slice(0, MAX_CARDS_PER_LOOKUP);
+  const index = await setIndex();
+  const cards = await completeCards(
+    ids.map((id) => ({ id })),
+    index
+  );
+  return cards.filter((card) => card?.name);
 }
 
 export async function listCatalogSets() {
-  return cached(
-    "sets",
-    async () => {
-      const payload = await request("/sets?orderBy=-releaseDate&pageSize=120");
-      return (payload?.data || []).map(normalizeSet).filter(Boolean);
-    },
-    600_000
-  );
+  const index = await setIndex();
+  return [...index.values()]
+    .filter((entry) => !entry.digital)
+    .map((entry) => entry.set)
+    .sort((a, b) => String(b.releaseDate || "").localeCompare(String(a.releaseDate || "")));
 }
 
+/**
+ * The set and its full checklist. Cards come back as brief entries without
+ * prices; screens that need prices load them with getCatalogCards.
+ * `page` is kept for callers but the whole checklist is always returned.
+ */
 export async function getSetWithCards(setId, page = 1) {
-  return cached(`set:${setId}:${page}`, async () => {
-    const [setPayload, cardsPayload] = await Promise.all([
-      request(`/sets/${encodeURIComponent(setId)}`),
-      request(
-        `/cards?q=set.id:${encodeURIComponent(setId)}&pageSize=250&page=${page}&orderBy=number`
-      ),
-    ]);
-    return {
-      set: normalizeSet(setPayload?.data),
-      cards: (cardsPayload?.data || []).map(normalizeCard).filter(Boolean),
-      totalCount: cardsPayload?.totalCount ?? 0,
-      page,
-    };
-  }, 600_000);
+  const [record, index] = await Promise.all([loadSetRecord(setId), setIndex()]);
+  const set = mergeSet(normalizeSet(record), index.get(setId)?.set);
+  const cards = (record?.cards || [])
+    .map((card) => normalizeCard(card, set))
+    .sort((a, b) => compareNumbers(a.number, b.number));
+  return { set, cards, totalCount: cards.length, page };
 }
 
 export function catalogProviderStatus() {
-  const configured = Boolean(apiKey());
   return {
-    provider: "Pokémon TCG API",
-    configured,
-    note: configured
-      ? "An API key is configured, so requests run at the keyed rate limit."
-      : "Running without an API key. Cards, sets and prices still load, but the provider's anonymous limit is lower, so lookups can be throttled during heavy browsing. Add POKEMONTCG_API_KEY later from the app dashboard's Secrets page to raise it.",
-    covers: "English-language cards, set metadata, TCGplayer and Cardmarket market prices.",
+    provider: "TCGdex",
+    configured: true,
+    note: "Free and open source, with no API key to manage. Card records and prices are cached on the server to keep request volume considerate.",
+    covers: "English-language physical cards, set metadata, TCGplayer (USD) and Cardmarket (EUR) market prices, refreshed about once a day.",
   };
 }

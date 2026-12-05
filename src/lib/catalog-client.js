@@ -1,6 +1,9 @@
 import { APP } from "@/config/app";
 import { CURRENCY_SYMBOL } from "@/config/app";
 
+// How many cards one getCardsDetail call may look up (the server enforces it too).
+export const CARD_LOOKUP_BATCH = 30;
+
 /** Price helpers shared by every screen. */
 export function cardPrice(card) {
   return card?.pricing?.tcgplayer || card?.pricing?.cardmarket || null;
@@ -26,7 +29,7 @@ export function cardToInventory(card, overrides = {}) {
   return {
     object_type: "raw_card",
     title: card.name,
-    catalog_source: "pokemontcg",
+    catalog_source: "tcgdex",
     catalog_id: card.id,
     set_id: card.set?.id || null,
     set_name: card.set?.name || null,

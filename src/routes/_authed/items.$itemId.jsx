@@ -112,7 +112,7 @@ function ItemDetailPage() {
   const matchToCatalogue = async (card) => {
     const price = cardPrice(card);
     await base44.entities.InventoryItem.update(itemId, {
-      catalog_source: "pokemontcg",
+      catalog_source: "tcgdex",
       catalog_id: card.id,
       set_id: card.set?.id || null,
       set_name: card.set?.name || null,

@@ -61,9 +61,12 @@ const normalize = (value) =>
     .toLowerCase()
     .replace(/[^a-z0-9]/g, "");
 
+// "004" printed on a card and "4" read from a photo are the same number.
+const collectorNumber = (value) => normalize(value).replace(/^0+(?=\d)/, "");
+
 function scoreCandidate(card, object) {
   const wantedName = normalize(object.card_name);
-  const wantedNumber = normalize((object.collector_number || "").split("/")[0]);
+  const wantedNumber = collectorNumber((object.collector_number || "").split("/")[0]);
   const wantedSet = normalize(object.set_hint || object.set_code);
 
   let score = 0;
@@ -72,7 +75,7 @@ function scoreCandidate(card, object) {
   else if (wantedName && (cardName.startsWith(wantedName) || cardName.includes(wantedName))) score += 0.4;
   else score += 0.05;
 
-  const cardNumber = normalize(card.number);
+  const cardNumber = collectorNumber(card.number);
   if (wantedNumber && cardNumber === wantedNumber) score += 0.3;
   else if (wantedNumber && cardNumber.startsWith(wantedNumber)) score += 0.15;
 
@@ -91,7 +94,7 @@ async function findCandidates(object) {
   const term = object.card_name || object.product_name;
   if (!term) return [];
   try {
-    const { cards } = await searchCatalogCards({ term, pageSize: 16 });
+    const { cards } = await searchCatalogCards({ term, pageSize: 16, withSetCodes: true });
     return cards
       .map((card) => ({ card, score: scoreCandidate(card, object) }))
       .sort((a, b) => b.score - a.score)

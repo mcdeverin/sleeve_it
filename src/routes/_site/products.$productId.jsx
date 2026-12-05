@@ -8,6 +8,7 @@ import GlassButton from "@/components/glass/GlassButton";
 import CardArt from "@/components/common/CardArt";
 import EmptyState from "@/components/common/EmptyState";
 import { getSetDetail } from "@/lib/server-fns";
+import { useCompleteCards } from "@/hooks/useCompleteCards";
 import { cardPrice, formatPrice } from "@/lib/catalog-client";
 import { formatDate, formatMoney, productTypeLabel } from "@/lib/format";
 import { base44 } from "@/api/base44Client";
@@ -56,13 +57,22 @@ function ProductDetailPage() {
     },
   });
 
-  const chase = useMemo(() => {
+  // Modern sets number their chase cards past the official count (secret rares),
+  // so only those are priced; older sets without them price every card.
+  const chaseCandidates = useMemo(() => {
     const cards = setData?.cards || [];
-    return [...cards]
+    const official = setData?.set?.printedTotal;
+    const secret = official ? cards.filter((card) => Number.parseInt(card.number, 10) > official) : [];
+    return secret.length ? secret : cards;
+  }, [setData]);
+  const { cards: pricedCandidates, loading: pricingChase } = useCompleteCards(chaseCandidates);
+
+  const chase = useMemo(() => {
+    return [...pricedCandidates]
       .filter((card) => cardPrice(card)?.market != null)
       .sort((a, b) => cardPrice(b).market - cardPrice(a).market)
       .slice(0, 6);
-  }, [setData]);
+  }, [pricedCandidates]);
 
   const addToCollection = async () => {
     if (!isAuthenticated) {
@@ -233,6 +243,10 @@ function ProductDetailPage() {
               </Link>
             ))}
           </div>
+        ) : pricingChase ? (
+          <p className="mt-2 flex items-center gap-2 text-[12px] text-ink-soft">
+            <Loader2 className="h-3.5 w-3.5 animate-spin" /> Loading market prices…
+          </p>
         ) : (
           <p className="mt-2 text-[12px] text-ink-soft">
             No priced cards are available for the included expansion yet.

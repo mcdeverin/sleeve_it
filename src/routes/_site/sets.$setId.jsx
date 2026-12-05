@@ -8,6 +8,7 @@ import GlassButton from "@/components/glass/GlassButton";
 import CardTile from "@/components/catalog/CardTile";
 import EmptyState from "@/components/common/EmptyState";
 import { getSetDetail } from "@/lib/server-fns";
+import { useCompleteCards } from "@/hooks/useCompleteCards";
 import { cardPrice } from "@/lib/catalog-client";
 import { formatDate, formatMoney } from "@/lib/format";
 import { base44 } from "@/api/base44Client";
@@ -40,7 +41,8 @@ function SetDetailPage() {
   });
 
   const ownedIds = useMemo(() => new Set(owned.map((item) => item.catalog_id).filter(Boolean)), [owned]);
-  const cards = data?.cards || [];
+  // The checklist loads first; prices fill in batch by batch.
+  const { cards, loading: pricing } = useCompleteCards(data?.cards);
 
   const stats = useMemo(() => {
     const missing = cards.filter((card) => !ownedIds.has(card.id));
@@ -133,7 +135,9 @@ function SetDetailPage() {
               {stats.missing.length === 0
                 ? "Every card in this set is in your collection."
                 : `${stats.missing.length} missing. ${
-                    stats.pricedMissingCount
+                    pricing
+                      ? "Loading market prices…"
+                      : stats.pricedMissingCount
                       ? `Priced missing cards total ${formatMoney(stats.missingCost)} across ${stats.pricedMissingCount} cards${
                           stats.missing.length - stats.pricedMissingCount > 0
                             ? `; ${stats.missing.length - stats.pricedMissingCount} have no published price`
@@ -158,7 +162,11 @@ function SetDetailPage() {
                   Buy the cheapest missing cards first, using market estimates.
                 </p>
               </div>
-              {budgetPlan ? (
+              {budgetPlan && pricing ? (
+                <p className="mt-3 flex items-center gap-2 text-[12px] text-ink-soft">
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" /> Waiting for market prices…
+                </p>
+              ) : budgetPlan ? (
                 <div className="mt-3">
                   <p className="text-[12px] text-ink-soft">
                     {budgetPlan.picked.length} cards fit within {formatMoney(budgetPlan.amount)} ·{" "}
@@ -222,10 +230,10 @@ function SetDetailPage() {
         </p>
       ) : null}
 
-      {data.totalCount > cards.length ? (
+      {pricing ? (
         <p className="mt-6 flex items-center justify-center gap-2 text-[11.5px] text-ink-muted">
-          <Loader2 className="h-3.5 w-3.5" />
-          Showing the first {cards.length} of {data.totalCount} cards in this set.
+          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+          Loading market prices for this set…
         </p>
       ) : null}
     </div>
