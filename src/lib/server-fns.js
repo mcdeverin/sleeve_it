@@ -4,8 +4,10 @@ import { requireUser } from "@/lib/auth-middleware";
 import {
   catalogProviderStatus,
   getCatalogCard,
+  getCatalogCards,
   getSetWithCards,
   listCatalogSets,
+  MAX_CARDS_PER_LOOKUP,
   searchCatalogCards,
 } from "@/lib/catalog.server";
 import { recognizeObjects } from "@/lib/recognition.server";
@@ -27,6 +29,12 @@ export const searchCatalogue = createServerFn({ method: "GET" })
 export const getCardDetail = createServerFn({ method: "GET" })
   .validator(z.object({ cardId: z.string().min(1).max(80) }))
   .handler(async ({ data }) => getCatalogCard(data.cardId));
+
+// Full records, with prices, for cards a list screen already shows (a set checklist
+// comes back without prices). Callers ask in batches of MAX_CARDS_PER_LOOKUP.
+export const getCardsDetail = createServerFn({ method: "GET" })
+  .validator(z.object({ cardIds: z.array(z.string().min(1).max(80)).min(1).max(MAX_CARDS_PER_LOOKUP) }))
+  .handler(async ({ data }) => getCatalogCards(data.cardIds));
 
 export const getSetDetail = createServerFn({ method: "GET" })
   .validator(z.object({ setId: z.string().min(1).max(60), page: z.number().int().min(1).max(8).optional() }))
@@ -94,7 +102,7 @@ export const completeOpening = createServerFn({ method: "POST" })
       pulls.map((pull) => ({
         object_type: "raw_card",
         title: pull.card_title,
-        catalog_source: "pokemontcg",
+        catalog_source: "tcgdex",
         catalog_id: pull.catalog_id || null,
         set_id: pull.set_id || null,
         set_name: pull.set_name || null,

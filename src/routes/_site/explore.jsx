@@ -103,7 +103,7 @@ function ExplorePage() {
         <GlassToolbar
           eyebrow="Catalogue"
           title="Explore"
-          subtitle="Real card records, set metadata and market prices from the Pokémon TCG API."
+          subtitle="Real card records, set metadata and market prices from TCGdex."
           className="mb-0"
         />
         <div className="flex items-center gap-2">

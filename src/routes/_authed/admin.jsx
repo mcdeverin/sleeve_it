@@ -334,7 +334,7 @@ function AdminPage() {
                   provider?.configured ? "bg-positive/15 text-positive" : "bg-warning/15 text-warning"
                 }`}
               >
-                {provider?.configured ? "Keyed" : "Unkeyed"}
+                {provider?.configured ? "Ready" : "Limited"}
               </span>
             </div>
             <p className="mt-1.5 text-[11.5px] leading-relaxed text-ink-soft">{provider?.note}</p>
@@ -409,7 +409,7 @@ function AdminPage() {
               <input
                 value={productForm.set_ids}
                 onChange={(event) => setProductForm({ ...productForm, set_ids: event.target.value })}
-                placeholder="sv3pt5"
+                placeholder="sv03.5"
                 className="w-full rounded-xl border border-[var(--line-strong)] bg-transparent px-3 py-2 text-[12.5px] text-ink placeholder:text-ink-muted"
               />
             </label>
@@ -513,7 +513,7 @@ function AdminPage() {
               <input
                 value={rateForm.set_id}
                 onChange={(event) => setRateForm({ ...rateForm, set_id: event.target.value })}
-                placeholder="sv3pt5"
+                placeholder="sv03.5"
                 className="w-full rounded-xl border border-[var(--line-strong)] bg-transparent px-2 py-2 text-[12.5px] text-ink"
               />
             </label>
