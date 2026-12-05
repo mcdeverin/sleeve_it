@@ -137,6 +137,10 @@
     "personal_value": {
       "type": "number"
     },
+    "target_price": {
+      "type": "number",
+      "description": "For wishlist items: the most the collector wants to pay, in US dollars."
+    },
     "market_value": {
       "type": "number"
     },

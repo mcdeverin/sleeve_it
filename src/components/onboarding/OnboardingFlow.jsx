@@ -32,8 +32,8 @@ const SLIDES = [
     title: "Snap it instead of typing it",
     copy: "Take a photo and let the app work out what it is.",
     points: [
-      "Photograph a card, a graded slab or a sealed box.",
-      "Several items in one photo are identified separately.",
+      "Look up a card in a shop: see if you own it, if it fills a set, and how the asking price compares.",
+      "Or add what you photograph: cards, graded slabs and sealed boxes, several to a photo.",
       "Matches come from a real card catalogue, and you confirm anything uncertain.",
     ],
   },

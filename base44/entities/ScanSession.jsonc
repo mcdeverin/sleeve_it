@@ -25,12 +25,14 @@
       "type": "string",
       "enum": [
         "review",
+        "saving",
         "saved",
         "paused",
         "discarded"
       ],
       "enumColors": [
         "yellow",
+        "blue",
         "green",
         "blue",
         "gray"

@@ -89,7 +89,11 @@ function OpeningSessionPage() {
       const result = await reverse({ data: { sessionId } });
       await refresh();
       setConfirmReverse(false);
-      notify.saved(`Session reversed. ${result.restoredCards} cards archived.`);
+      notify.saved(
+        `Session reversed. ${result.restoredCards} cards archived${
+          result.keptCards ? `; ${result.keptCards} already sold or traded were kept` : ""
+        }.`
+      );
     } catch (err) {
       notify.error(err?.message || "The session could not be reversed");
     } finally {

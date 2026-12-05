@@ -65,6 +65,15 @@
       ],
       "default": "inspect"
     },
+    "set_completion_rule": {
+      "type": "string",
+      "enum": [
+        "all_cards",
+        "main_set"
+      ],
+      "default": "all_cards",
+      "description": "How set progress is counted: every card, or only cards numbered within the printed total."
+    },
     "contribution_opt_in": {
       "type": "boolean",
       "default": false

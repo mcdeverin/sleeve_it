@@ -14,7 +14,18 @@ import { formatDate } from "@/lib/format";
 import { useMoney } from "@/lib/MoneyContext";
 import { base44 } from "@/api/base44Client";
 import { useAuth } from "@/lib/AuthContext";
+import { useUserProfile } from "@/hooks/useInventory";
+import { ownedCatalogIds } from "@/lib/inventory-client";
+import {
+  DEFAULT_COMPLETION_RULE,
+  completionRuleLabel,
+  countsTowardSet,
+  isCompletionRule,
+  setProgress,
+} from "@/lib/collection-rules";
 import { cn } from "@/lib/utils";
+
+const EMPTY = new Set();
 
 export const Route = createFileRoute("/_site/sets/$setId")({
   component: SetDetailPage,
@@ -23,7 +34,9 @@ export const Route = createFileRoute("/_site/sets/$setId")({
 function SetDetailPage() {
   const money = useMoney();
   const { setId } = Route.useParams();
-  const { isAuthenticated } = useAuth();
+  const { user, isAuthenticated } = useAuth();
+  const { data: profile } = useUserProfile(isAuthenticated);
+  const rule = isCompletionRule(profile?.set_completion_rule) ? profile.set_completion_rule : DEFAULT_COMPLETION_RULE;
   const getSet = useServerFn(getSetDetail);
   const [missingOnly, setMissingOnly] = useState(false);
   const [budget, setBudget] = useState("");
@@ -33,26 +46,31 @@ function SetDetailPage() {
     queryFn: () => getSet({ data: { setId } }),
   });
 
-  const { data: owned = [] } = useQuery({
-    queryKey: ["inventory", "set", setId],
-    enabled: isAuthenticated,
-    queryFn: async () => {
-      const page = await base44.entities.InventoryItem.filter({ set_id: setId }, { limit: 500 });
-      return page.items || [];
-    },
+  // Prints the collector actively holds from this checklist. Wishlist, sold,
+  // traded, opened and archived records never count as owned.
+  const checklistIds = useMemo(() => (data?.cards || []).map((card) => card.id), [data]);
+  const { data: ownedIds = EMPTY } = useQuery({
+    queryKey: ["inventory", "set", user?.id, setId],
+    enabled: isAuthenticated && Boolean(user?.id) && checklistIds.length > 0,
+    queryFn: () => ownedCatalogIds(base44, user.id, { catalog_id: { $in: checklistIds } }),
   });
-
-  const ownedIds = useMemo(() => new Set(owned.map((item) => item.catalog_id).filter(Boolean)), [owned]);
   // The checklist loads first; prices fill in batch by batch.
   const { cards, loading: pricing } = useCompleteCards(data?.cards);
 
   const stats = useMemo(() => {
-    const missing = cards.filter((card) => !ownedIds.has(card.id));
+    const progress = setProgress({ set: data?.set, checklist: cards, ownedIds, rule });
+    const missing = cards.filter((card) => countsTowardSet(card, data?.set, rule) && !ownedIds.has(card.id));
     const pricedMissing = missing.filter((card) => cardPrice(card));
     const missingCost = pricedMissing.reduce((sum, card) => sum + (cardPrice(card)?.market || 0), 0);
-    const pct = cards.length ? Math.round((ownedIds.size / cards.length) * 100) : 0;
-    return { missing, missingCost, pricedMissingCount: pricedMissing.length, pct };
-  }, [cards, ownedIds]);
+    return {
+      missing,
+      missingCost,
+      pricedMissingCount: pricedMissing.length,
+      pct: progress?.pct ?? 0,
+      owned: progress?.owned ?? 0,
+      total: progress?.total ?? cards.length,
+    };
+  }, [cards, ownedIds, rule, data]);
 
   const budgetPlan = useMemo(() => {
     // The budget is typed in the collector's currency; prices are in dollars.
@@ -101,7 +119,9 @@ function SetDetailPage() {
   }
 
   const { set } = data;
-  const visible = missingOnly ? cards.filter((card) => !ownedIds.has(card.id)) : cards;
+  const visible = missingOnly
+    ? cards.filter((card) => countsTowardSet(card, set, rule) && !ownedIds.has(card.id))
+    : cards;
 
   return (
     <div className="animate-fade-up">
@@ -128,7 +148,10 @@ function SetDetailPage() {
             <div className="flex items-center justify-between text-[12px]">
               <span className="font-semibold text-ink">{stats.pct}% complete</span>
               <span className="text-ink-muted">
-                {ownedIds.size} of {cards.length} cards
+                {stats.owned} of {stats.total} cards ·{" "}
+                <Link to="/settings" className="focus-ring underline-offset-2 hover:underline">
+                  {completionRuleLabel(rule)} rule
+                </Link>
               </span>
             </div>
             <div className="mt-2 h-2 overflow-hidden rounded-full bg-[var(--line)]">
@@ -136,7 +159,9 @@ function SetDetailPage() {
             </div>
             <p className="mt-2 text-[11.5px] leading-relaxed text-ink-muted">
               {stats.missing.length === 0
-                ? "Every card in this set is in your collection."
+                ? rule === "main_set"
+                  ? "Every main set card is in your collection."
+                  : "Every card in this set is in your collection."
                 : `${stats.missing.length} missing. ${
                     pricing
                       ? "Loading market prices…"

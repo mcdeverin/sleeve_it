@@ -16,6 +16,8 @@ import { base44 } from "@/api/base44Client";
 import { APP } from "@/config/app";
 import { CURRENCIES, isSupportedCurrency } from "@/lib/money";
 import { useMoney } from "@/lib/MoneyContext";
+import { COMPLETION_RULES, DEFAULT_COMPLETION_RULE, isCompletionRule } from "@/lib/collection-rules";
+import { allInventory, deleteAllMine } from "@/lib/inventory-client";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authed/settings")({
@@ -87,6 +89,9 @@ function SettingsPage() {
       notify_value_changes: profile?.notify_value_changes !== false,
       notify_push: Boolean(profile?.notify_push),
       value_alert_percent: profile?.value_alert_percent || 15,
+      set_completion_rule: isCompletionRule(profile?.set_completion_rule)
+        ? profile.set_completion_rule
+        : DEFAULT_COMPLETION_RULE,
     });
   }, [profile, user]);
 
@@ -102,6 +107,7 @@ function SettingsPage() {
       else await base44.entities.UserProfile.create(payload);
       money.rememberCurrency(form.currency);
       await queryClient.invalidateQueries({ queryKey: ["user-profile"] });
+      await queryClient.invalidateQueries({ queryKey: ["inventory"] });
       notify.saved("Preferences saved");
     } catch (err) {
       notify.error(err?.message || "Could not save your preferences");
@@ -110,30 +116,46 @@ function SettingsPage() {
     }
   };
 
-  const exportJson = () => {
-    download(
-      "sleeve-it-collection.json",
-      JSON.stringify({ exported_at: new Date().toISOString(), items }, null, 2),
-      "application/json"
-    );
-    notify.saved("Collection exported");
+  // Exports read every record, not just the first page shown on screen.
+  const exportJson = async () => {
+    try {
+      const all = await allInventory(base44, user.id);
+      download(
+        "sleeve-it-collection.json",
+        JSON.stringify({ exported_at: new Date().toISOString(), items: all }, null, 2),
+        "application/json"
+      );
+      notify.saved(`${all.length} records exported`);
+    } catch (err) {
+      notify.error(err?.message || "Could not export your collection");
+    }
   };
 
-  const exportCsv = () => {
-    download("sleeve-it-collection.csv", toCsv(items), "text/csv");
-    notify.saved("Collection exported");
+  const exportCsv = async () => {
+    try {
+      const all = await allInventory(base44, user.id);
+      download("sleeve-it-collection.csv", toCsv(all), "text/csv");
+      notify.saved(`${all.length} records exported`);
+    } catch (err) {
+      notify.error(err?.message || "Could not export your collection");
+    }
   };
 
   const wipe = async () => {
     setWiping(true);
     try {
-      await base44.entities.InventoryItem.deleteMany({});
-      await base44.entities.InventoryEvent.deleteMany({});
-      await base44.entities.ScanDetection.deleteMany({});
-      await base44.entities.ScanSession.deleteMany({});
-      await base44.entities.OpeningPull.deleteMany({});
-      await base44.entities.OpeningSession.deleteMany({});
-      await base44.entities.CollectionFolder.deleteMany({});
+      // Only this collector's records: an admin's access rules reach everyone's.
+      for (const entity of [
+        base44.entities.InventoryItem,
+        base44.entities.InventoryEvent,
+        base44.entities.ScanDetection,
+        base44.entities.ScanSession,
+        base44.entities.OpeningPull,
+        base44.entities.OpeningSession,
+        base44.entities.CollectionFolder,
+      ]) {
+        await deleteAllMine(entity, user.id);
+      }
       await queryClient.invalidateQueries({ queryKey: ["inventory"] });
       setConfirmWipe(false);
       notify.saved("Your collection data was deleted");
@@ -176,6 +198,23 @@ function SettingsPage() {
             </select>
             <span className="mt-1 block text-[10.5px] leading-relaxed text-ink-muted">
               Prices come from the US market and are converted at daily European Central Bank rates.
+            </span>
+          </label>
+          <label className="block">
+            <span className="eyebrow mb-1 block">Set progress counts</span>
+            <select
+              value={form.set_completion_rule}
+              onChange={(event) => set({ set_completion_rule: event.target.value })}
+              className="w-full rounded-xl border border-[var(--line-strong)] bg-transparent px-2 py-2 text-[13px] text-ink"
+            >
+              {COMPLETION_RULES.map((rule) => (
+                <option key={rule.value} value={rule.value}>
+                  {rule.label}
+                </option>
+              ))}
+            </select>
+            <span className="mt-1 block text-[10.5px] leading-relaxed text-ink-muted">
+              {(COMPLETION_RULES.find((rule) => rule.value === form.set_completion_rule) || COMPLETION_RULES[0]).hint}
             </span>
           </label>
           <label className="block">

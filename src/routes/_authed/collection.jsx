@@ -22,6 +22,9 @@ import { APP } from "@/config/app";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authed/collection")({
+  validateSearch: (search) => ({
+    q: typeof search.q === "string" && search.q.trim() ? search.q.slice(0, 120) : undefined,
+  }),
   component: CollectionPage,
 });
 
@@ -58,7 +61,8 @@ function CollectionPage() {
   const { data: items = [], isLoading } = useInventory({ status: { $ne: "archived" } });
   const [tab, setTab] = useState("all");
   const [view, setView] = useState("grid");
-  const [term, setTerm] = useState("");
+  const { q } = Route.useSearch();
+  const [term, setTerm] = useState(q || "");
   const [sort, setSort] = useState("recent");
   const [filters, setFilters] = useState(EMPTY_FILTERS);
   const [filterOpen, setFilterOpen] = useState(false);
