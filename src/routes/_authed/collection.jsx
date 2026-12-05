@@ -15,7 +15,8 @@ import ItemFormSheet from "@/components/collection/ItemFormSheet";
 import AccountButton from "@/components/layout/AccountButton";
 import { notify } from "@/components/glass/GlassToast";
 import { useInventory } from "@/hooks/useInventory";
-import { formatMoney, itemValue, statusLabel } from "@/lib/format";
+import { itemValue, statusLabel } from "@/lib/format";
+import { useMoney } from "@/lib/MoneyContext";
 import { base44 } from "@/api/base44Client";
 import { APP } from "@/config/app";
 import { cn } from "@/lib/utils";
@@ -52,6 +53,7 @@ const EMPTY_FILTERS = {
 };
 
 function CollectionPage() {
+  const money = useMoney();
   const queryClient = useQueryClient();
   const { data: items = [], isLoading } = useInventory({ status: { $ne: "archived" } });
   const [tab, setTab] = useState("all");
@@ -161,7 +163,7 @@ function CollectionPage() {
         subtitle={
           isLoading
             ? "Loading your items…"
-            : `${filtered.length} ${filtered.length === 1 ? "item" : "items"} · ${formatMoney(totalValue)} estimated`
+            : `${filtered.length} ${filtered.length === 1 ? "item" : "items"} · ${money.format(totalValue)} estimated`
         }
         right={
           <div className="flex items-center gap-1.5">
@@ -326,7 +328,7 @@ function CollectionPage() {
                     </div>
                     <p className="shrink-0 text-[12.5px] font-semibold text-ink-soft">
                       {item.market_value != null || item.personal_value != null
-                        ? formatMoney(itemValue(item))
+                        ? money.format(itemValue(item))
                         : "Unpriced"}
                     </p>
                   </Link>

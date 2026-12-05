@@ -8,7 +8,8 @@ import EmptyState from "@/components/common/EmptyState";
 import Stat from "@/components/common/Stat";
 import AccountButton from "@/components/layout/AccountButton";
 import { useInventory } from "@/hooks/useInventory";
-import { formatMoney, formatDate, itemValue, statusLabel } from "@/lib/format";
+import { formatDate, itemValue, statusLabel } from "@/lib/format";
+import { useMoney } from "@/lib/MoneyContext";
 import { base44 } from "@/api/base44Client";
 
 export const Route = createFileRoute("/_authed/insights")({
@@ -16,12 +17,13 @@ export const Route = createFileRoute("/_authed/insights")({
 });
 
 function Bar({ label, value, max, sub }) {
+  const money = useMoney();
   const pct = max > 0 ? Math.max(2, Math.round((value / max) * 100)) : 0;
   return (
     <li>
       <div className="flex items-baseline justify-between text-[12px]">
         <span className="truncate font-medium text-ink">{label}</span>
-        <span className="ml-2 shrink-0 text-ink-soft">{formatMoney(value)}</span>
+        <span className="ml-2 shrink-0 text-ink-soft">{money.format(value)}</span>
       </div>
       <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-[var(--line)]">
         <div className="h-full rounded-full bg-brand" style={{ width: `${pct}%` }} />
@@ -32,6 +34,7 @@ function Bar({ label, value, max, sub }) {
 }
 
 function InsightsPage() {
+  const money = useMoney();
   const { data: items = [], isLoading } = useInventory({ status: { $ne: "archived" } });
 
   const { data: sessions = [] } = useQuery({
@@ -134,7 +137,7 @@ function InsightsPage() {
       <GlassSurface className="p-6">
         <p className="eyebrow">Estimated collection value</p>
         <p className="mt-2 font-heading text-[40px] font-bold leading-none tracking-[-0.03em] text-ink">
-          {formatMoney(totalValue)}
+          {money.format(totalValue)}
         </p>
         <p className="mt-2 text-[11.5px] leading-relaxed text-ink-muted">
           {priced.length} of {active.length} active items have a price. This is a market estimate, not
@@ -142,17 +145,17 @@ function InsightsPage() {
         </p>
 
         <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-4">
-          <Stat label="Recorded spend" value={withCost.length ? formatMoney(totalSpend) : "—"} hint={`${withCost.length} items with a purchase price`} />
+          <Stat label="Recorded spend" value={withCost.length ? money.format(totalSpend) : "—"} hint={`${withCost.length} items with a purchase price`} />
           <Stat
             label="Unrealised change"
-            value={difference == null ? "—" : formatMoney(difference)}
+            value={difference == null ? "—" : money.format(difference)}
             hint={
               comparable.length
                 ? `${comparable.length} items with both cost and price`
                 : "Needs purchase and market prices"
             }
           />
-          <Stat label="Wishlist value" value={wishlist.length ? formatMoney(wishlistValue) : "—"} hint={`${wishlist.length} items`} />
+          <Stat label="Wishlist value" value={wishlist.length ? money.format(wishlistValue) : "—"} hint={`${wishlist.length} items`} />
           <Stat label="Opening sessions" value={String(completedSessions.length)} hint={`${pulledCards.length} cards from packs`} />
         </div>
 
@@ -211,7 +214,7 @@ function InsightsPage() {
                     </span>
                   </span>
                   <span className="flex shrink-0 items-center gap-1 text-[12.5px] font-semibold text-ink">
-                    {formatMoney(itemValue(item))}
+                    {money.format(itemValue(item))}
                     <ArrowUpRight className="h-3.5 w-3.5 text-ink-muted" />
                   </span>
                 </Link>

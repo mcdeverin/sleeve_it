@@ -5,9 +5,11 @@ import GlassBottomSheet from "@/components/glass/GlassBottomSheet";
 import GlassSearchBar from "@/components/glass/GlassSearchBar";
 import CardArt from "@/components/common/CardArt";
 import { searchCatalogue } from "@/lib/server-fns";
-import { cardPrice, formatPrice } from "@/lib/catalog-client";
+import { cardPrice } from "@/lib/catalog-client";
+import { useMoney } from "@/lib/MoneyContext";
 
 export default function CandidatePicker({ open, onOpenChange, onPick, title = "Find the card", initialTerm = "" }) {
+  const money = useMoney();
   const search = useServerFn(searchCatalogue);
   const [term, setTerm] = useState(initialTerm);
   const [results, setResults] = useState([]);
@@ -84,7 +86,7 @@ export default function CandidatePicker({ open, onOpenChange, onPick, title = "F
                       </span>
                     </span>
                     <span className="shrink-0 text-[11.5px] font-semibold text-ink-soft">
-                      {formatPrice(price) || "Unpriced"}
+                      {money.formatPrice(price) || "Unpriced"}
                     </span>
                   </button>
                 </li>

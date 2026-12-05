@@ -14,6 +14,8 @@ import { useTheme } from "@/lib/theme";
 import { itemValue } from "@/lib/format";
 import { base44 } from "@/api/base44Client";
 import { APP } from "@/config/app";
+import { CURRENCIES, isSupportedCurrency } from "@/lib/money";
+import { useMoney } from "@/lib/MoneyContext";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authed/settings")({
@@ -25,8 +27,6 @@ const THEMES = [
   { value: "light", label: "Light", icon: Sun },
   { value: "dark", label: "Dark", icon: Moon },
 ];
-
-const CURRENCIES = ["USD", "EUR", "GBP", "JPY"];
 
 function download(filename, content, type) {
   const blob = new Blob([content], { type });
@@ -67,6 +67,7 @@ function toCsv(items) {
 function SettingsPage() {
   const { user, logout } = useAuth();
   const { theme, setTheme } = useTheme();
+  const money = useMoney();
   const queryClient = useQueryClient();
   const { data: profile } = useUserProfile();
   const { data: items = [] } = useInventory({}, { limit: 500 });
@@ -78,7 +79,7 @@ function SettingsPage() {
   useEffect(() => {
     setForm({
       display_name: profile?.display_name || user?.full_name || "",
-      currency: profile?.currency || APP.currency,
+      currency: isSupportedCurrency(profile?.currency) ? profile.currency : APP.currency,
       language: profile?.language || "en",
       time_zone: profile?.time_zone || "America/New_York",
       contribution_opt_in: Boolean(profile?.contribution_opt_in),
@@ -99,6 +100,7 @@ function SettingsPage() {
       const payload = { ...form, onboarding_complete: true };
       if (profile?.id) await base44.entities.UserProfile.update(profile.id, payload);
       else await base44.entities.UserProfile.create(payload);
+      money.rememberCurrency(form.currency);
       await queryClient.invalidateQueries({ queryKey: ["user-profile"] });
       notify.saved("Preferences saved");
     } catch (err) {
@@ -167,11 +169,14 @@ function SettingsPage() {
               className="w-full rounded-xl border border-[var(--line-strong)] bg-transparent px-2 py-2 text-[13px] text-ink"
             >
               {CURRENCIES.map((currency) => (
-                <option key={currency} value={currency}>
-                  {currency}
+                <option key={currency.code} value={currency.code}>
+                  {currency.code} · {currency.name}
                 </option>
               ))}
             </select>
+            <span className="mt-1 block text-[10.5px] leading-relaxed text-ink-muted">
+              Prices come from the US market and are converted at daily European Central Bank rates.
+            </span>
           </label>
           <label className="block">
             <span className="eyebrow mb-1 block">Language</span>

@@ -1,4 +1,5 @@
 import GlassNavigation from "@/components/glass/GlassNavigation";
+import OnboardingRedirect from "@/components/onboarding/OnboardingRedirect";
 
 export default function AppShell({ children, wide = false }) {
   return (
@@ -11,6 +12,7 @@ export default function AppShell({ children, wide = false }) {
         {children}
       </main>
       <GlassNavigation />
+      <OnboardingRedirect />
     </div>
   );
 }

@@ -3,7 +3,8 @@ import { AlertTriangle, ChevronDown, Search, Trash2 } from "lucide-react";
 import CardArt from "@/components/common/CardArt";
 import GlassButton from "@/components/glass/GlassButton";
 import { CONDITIONS, FINISHES } from "@/lib/format";
-import { cardPrice, formatPrice, priceSourceLabel } from "@/lib/catalog-client";
+import { cardPrice, priceSourceLabel } from "@/lib/catalog-client";
+import { useMoney } from "@/lib/MoneyContext";
 import { cn } from "@/lib/utils";
 
 const QUALITY = {
@@ -13,6 +14,7 @@ const QUALITY = {
 };
 
 export default function ScanReviewCard({ detection, onChange, onRemove, onSearch }) {
+  const money = useMoney();
   const [expanded, setExpanded] = useState(false);
   const quality = QUALITY[detection.quality] || QUALITY.unidentified;
   const price = detection.card ? cardPrice(detection.card) : null;
@@ -54,7 +56,7 @@ export default function ScanReviewCard({ detection, onChange, onRemove, onSearch
             <div className="min-w-0">
               {price ? (
                 <>
-                  <p className="text-[12.5px] font-semibold text-ink">{formatPrice(price)}</p>
+                  <p className="text-[12.5px] font-semibold text-ink">{money.formatPrice(price)}</p>
                   <p className="truncate text-[10px] text-ink-muted">{priceSourceLabel(price)}</p>
                 </>
               ) : (

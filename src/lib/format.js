@@ -1,4 +1,5 @@
-import { APP, CURRENCY_SYMBOL } from "@/config/app";
+import { APP } from "@/config/app";
+import { formatCurrency } from "@/lib/money";
 
 export const CONDITIONS = [
   { value: "not_assessed", label: "Not assessed" },
@@ -62,15 +63,12 @@ export const statusLabel = (value) => labelFrom(STATUSES, value);
 export const productTypeLabel = (value) => labelFrom(PRODUCT_TYPES, value);
 export const objectTypeLabel = (value) => labelFrom(OBJECT_TYPES, value);
 
+/**
+ * Formats an amount in a given currency without converting it. Screens show
+ * stored amounts with useMoney().format, which converts from US dollars.
+ */
 export function formatMoney(value, currency = APP.currency) {
-  if (value == null || !Number.isFinite(Number(value))) return null;
-  const amount = Number(value);
-  const symbol = CURRENCY_SYMBOL[currency] || "";
-  const digits = amount >= 1000 ? 0 : 2;
-  return `${symbol}${amount.toLocaleString("en-US", {
-    minimumFractionDigits: digits,
-    maximumFractionDigits: digits,
-  })}`;
+  return formatCurrency(value, currency);
 }
 
 export function formatDate(value, opts = {}) {

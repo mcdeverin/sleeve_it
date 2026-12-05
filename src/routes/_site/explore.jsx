@@ -13,6 +13,7 @@ import AccountButton from "@/components/layout/AccountButton";
 import ThemeToggle from "@/components/layout/ThemeToggle";
 import { searchCatalogue, listSets } from "@/lib/server-fns";
 import { cardPrice } from "@/lib/catalog-client";
+import { useMoney } from "@/lib/MoneyContext";
 import { applyClientFilters, parseCatalogueQuery } from "@/lib/query-parse";
 import { formatDate } from "@/lib/format";
 import { base44 } from "@/api/base44Client";
@@ -33,6 +34,7 @@ const EXAMPLES = ["Charizard", "Illustration Rare", "Mew under $20", "Pikachu be
 
 function ExplorePage() {
   const { isAuthenticated } = useAuth();
+  const money = useMoney();
   const search = useServerFn(searchCatalogue);
   const setsFn = useServerFn(listSets);
 
@@ -80,8 +82,10 @@ function ExplorePage() {
 
   const cards = useMemo(() => {
     const base = page === 1 ? data?.cards || [] : extra;
-    return applyClientFilters(base, { maxPrice: parsed.maxPrice, yearBefore: parsed.yearBefore, priceOf: cardPrice });
-  }, [data, extra, page, parsed.maxPrice, parsed.yearBefore]);
+    // "under 20" means 20 in the collector's currency; prices are in dollars.
+    const maxPrice = parsed.maxPrice != null ? money.toUsd(parsed.maxPrice) : null;
+    return applyClientFilters(base, { maxPrice, yearBefore: parsed.yearBefore, priceOf: cardPrice });
+  }, [data, extra, page, parsed.maxPrice, parsed.yearBefore, money]);
 
   const loadMore = useCallback(async () => {
     setLoadingMore(true);

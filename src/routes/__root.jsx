@@ -3,6 +3,7 @@ import { DefaultCatchBoundary } from "@/components/DefaultCatchBoundary";
 import { NotFound } from "@/components/NotFound";
 import { Toaster } from "@/components/ui/sonner";
 import { AuthProvider } from "@/lib/AuthContext";
+import { MoneyProvider } from "@/lib/MoneyContext";
 import { ThemeProvider } from "@/lib/theme";
 import { APP } from "@/config/app";
 import { APP_ICON } from "@/components/artwork/artwork-assets";
@@ -36,7 +37,9 @@ function RootComponent() {
   return (
     <ThemeProvider>
       <AuthProvider>
-        <Outlet />
+        <MoneyProvider>
+          <Outlet />
+        </MoneyProvider>
         <Toaster
           position="top-center"
           toastOptions={{

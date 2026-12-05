@@ -7,7 +7,9 @@ import GlassSurface from "@/components/glass/GlassSurface";
 import GlassButton from "@/components/glass/GlassButton";
 import GlassToolbar from "@/components/glass/GlassToolbar";
 import { notify } from "@/components/glass/GlassToast";
-import { CONDITIONS, formatMoney } from "@/lib/format";
+import { CONDITIONS } from "@/lib/format";
+import { useMoney } from "@/lib/MoneyContext";
+import { formatCurrency } from "@/lib/money";
 import { base44 } from "@/api/base44Client";
 import { APP } from "@/config/app";
 
@@ -85,6 +87,7 @@ function normalizeCondition(value) {
 }
 
 function ImportPage() {
+  const money = useMoney();
   const queryClient = useQueryClient();
   const [rows, setRows] = useState(null);
   const [headers, setHeaders] = useState([]);
@@ -153,7 +156,8 @@ function ImportPage() {
             card_number: get("card_number") || null,
             quantity: Math.max(1, Number(get("quantity")) || 1),
             condition: normalizeCondition(get("condition")),
-            purchase_price: Number.isFinite(price) && price > 0 ? price : null,
+            // Spreadsheet prices are read as the collector's currency and stored in dollars.
+            purchase_price: Number.isFinite(price) && price > 0 ? money.toUsd(price) : null,
             purchase_currency: APP.currency,
             notes: get("notes") || null,
             status: "owned",
@@ -274,7 +278,7 @@ function ImportPage() {
                         {CONDITIONS.find((c) => c.value === normalizeCondition(row.condition))?.label}
                       </td>
                       <td className="py-1.5 text-ink-soft">
-                        {row.purchase_price ? formatMoney(Number(row.purchase_price.replace(/[^0-9.]/g, ""))) : "—"}
+                        {row.purchase_price ? formatCurrency(Number(row.purchase_price.replace(/[^0-9.]/g, "")), money.currency) : "—"}
                       </td>
                     </tr>
                   ))}
