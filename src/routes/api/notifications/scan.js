@@ -2,6 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { requireUserRoute } from "@/lib/auth-middleware";
 import { getCatalogCard, listCatalogSets } from "@/lib/catalog.server";
 import { formatMoney } from "@/lib/format";
+import { BASE_CURRENCY, convertAmount, isSupportedCurrency } from "@/lib/money";
+import { exchangeRates } from "@/lib/rates.server";
 
 /**
  * Daily collector alert scan. Called by the "Collector Alerts" workflow, so the
@@ -73,6 +75,9 @@ export const Route = createFileRoute("/api/notifications/scan")({
           })
           .slice(0, MAX_RELEASE_ALERTS);
 
+        // Prices are stored in US dollars; alert text uses each collector's currency.
+        const rates = await exchangeRates();
+
         let created = 0;
         let pushed = 0;
         let pushFailures = 0;
@@ -87,6 +92,11 @@ export const Route = createFileRoute("/api/notifications/scan")({
             const wantsPush = profile.notify_push === true;
             const threshold =
               Number(profile.value_alert_percent) > 0 ? Number(profile.value_alert_percent) : 15;
+            const currency = isSupportedCurrency(profile.currency) ? profile.currency : BASE_CURRENCY;
+            const showMoney = (usd) => {
+              const converted = convertAmount(usd, BASE_CURRENCY, currency, rates?.rates);
+              return converted == null ? formatMoney(usd, BASE_CURRENCY) : formatMoney(converted, currency);
+            };
 
             const existing = asArray(
               await service.entities.Notification.filter({ user_id: user.id }, { limit: 200 })
@@ -148,7 +158,7 @@ export const Route = createFileRoute("/api/notifications/scan")({
                 drafts.push({
                   type: up ? "value_spike" : "value_drop",
                   title: `${item.title} ${up ? "up" : "down"} ${Math.abs(Math.round(change))}%`,
-                  body: `${formatMoney(previous)} to ${formatMoney(current)} at market. You hold ${item.quantity || 1}.`,
+                  body: `${showMoney(previous)} to ${showMoney(current)} at market. You hold ${item.quantity || 1}.`,
                   link: `/items/${item.id}`,
                   image_url: item.image_url || null,
                   dedupe_key: key,

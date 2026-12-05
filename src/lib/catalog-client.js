@@ -1,26 +1,31 @@
 import { APP } from "@/config/app";
-import { CURRENCY_SYMBOL } from "@/config/app";
 
 // How many cards one getCardsDetail call may look up (the server enforces it too).
 export const CARD_LOOKUP_BATCH = 30;
 
-/** Price helpers shared by every screen. */
+/**
+ * The price the app uses for a catalogue card, always in US dollars: the US
+ * market (TCGplayer) price, or if there is none, the European (Cardmarket)
+ * price converted to dollars. Show it with useMoney().formatPrice.
+ */
 export function cardPrice(card) {
-  return card?.pricing?.tcgplayer || card?.pricing?.cardmarket || null;
-}
-
-export function formatPrice(price) {
-  if (!price || price.market == null) return null;
-  const symbol = CURRENCY_SYMBOL[price.currency] || "";
-  const amount = Number(price.market);
-  return `${symbol}${amount.toLocaleString("en-US", {
-    minimumFractionDigits: amount >= 1000 ? 0 : 2,
-    maximumFractionDigits: amount >= 1000 ? 0 : 2,
-  })}`;
+  const us = card?.pricing?.tcgplayer;
+  if (us?.market != null) return us;
+  const eu = card?.pricing?.cardmarket;
+  if (eu?.marketUsd == null) return null;
+  return {
+    ...eu,
+    currency: "USD",
+    market: eu.marketUsd,
+    converted: true,
+    originalMarket: eu.market,
+    originalCurrency: eu.currency,
+  };
 }
 
 export function priceSourceLabel(price) {
   if (!price) return null;
+  if (price.converted) return `${price.source} (Europe) · ${price.priceType}, converted from ${price.originalCurrency}`;
   return `${price.source} · ${price.priceType}${price.variant && price.variant !== "default" ? ` · ${price.variant}` : ""}`;
 }
 

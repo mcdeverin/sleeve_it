@@ -9,7 +9,9 @@ import CardArt from "@/components/common/CardArt";
 import EmptyState from "@/components/common/EmptyState";
 import CandidatePicker from "@/components/scan/CandidatePicker";
 import { notify } from "@/components/glass/GlassToast";
-import { CONDITIONS, FINISHES, OBJECT_TYPES, STATUSES, formatDate, formatMoney } from "@/lib/format";
+import { CONDITIONS, FINISHES, OBJECT_TYPES, STATUSES, formatDate } from "@/lib/format";
+import { useMoney } from "@/lib/MoneyContext";
+import { roundMoney } from "@/lib/money";
 import { cardPrice, priceSourceLabel } from "@/lib/catalog-client";
 import { base44 } from "@/api/base44Client";
 
@@ -18,6 +20,7 @@ export const Route = createFileRoute("/_authed/items/$itemId")({
 });
 
 function ItemDetailPage() {
+  const money = useMoney();
   const { itemId } = Route.useParams();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -67,12 +70,13 @@ function ItemDetailPage() {
       language: item.language || "",
       quantity: item.quantity || 1,
       status: item.status || "owned",
-      purchase_price: item.purchase_price ?? "",
-      personal_value: item.personal_value ?? "",
+      // Stored in US dollars, edited in the collector's currency.
+      purchase_price: item.purchase_price != null ? roundMoney(money.fromUsd(item.purchase_price)) : "",
+      personal_value: item.personal_value != null ? roundMoney(money.fromUsd(item.personal_value)) : "",
       notes: item.notes || "",
       tags: (item.tags || []).join(", "),
     });
-  }, [item]);
+  }, [item, money.currency]);
 
   const set = (patch) => setForm((prev) => ({ ...prev, ...patch }));
 
@@ -86,8 +90,9 @@ function ItemDetailPage() {
         language: form.language || null,
         quantity: Math.max(1, Number(form.quantity) || 1),
         status: form.status,
-        purchase_price: form.purchase_price === "" ? null : Number(form.purchase_price),
-        personal_value: form.personal_value === "" ? null : Number(form.personal_value),
+        purchase_price: money.toUsd(form.purchase_price),
+        purchase_currency: "USD",
+        personal_value: money.toUsd(form.personal_value),
         notes: form.notes || null,
         tags: form.tags
           ? form.tags.split(",").map((tag) => tag.trim()).filter(Boolean)
@@ -217,14 +222,14 @@ function ItemDetailPage() {
             <div>
               <p className="eyebrow">Market</p>
               <p className="mt-1 text-[15px] font-semibold text-ink">
-                {marketValue != null ? formatMoney(marketValue, "USD") : "Unpriced"}
+                {marketValue != null ? money.format(marketValue) : "Unpriced"}
               </p>
               {source ? <p className="mt-0.5 text-[10.5px] text-ink-muted">{source}</p> : null}
             </div>
             <div>
               <p className="eyebrow">Your value</p>
               <p className="mt-1 text-[15px] font-semibold text-ink">
-                {item.personal_value != null ? formatMoney(item.personal_value) : "—"}
+                {item.personal_value != null ? money.format(item.personal_value) : "—"}
               </p>
             </div>
           </div>
@@ -316,7 +321,7 @@ function ItemDetailPage() {
             </select>
           </label>
           <label className="block">
-            <span className="eyebrow mb-1 block">Purchase price</span>
+            <span className="eyebrow mb-1 block">Purchase price ({money.currency})</span>
             <input
               type="number"
               step="0.01"
@@ -326,7 +331,7 @@ function ItemDetailPage() {
             />
           </label>
           <label className="block">
-            <span className="eyebrow mb-1 block">Your value</span>
+            <span className="eyebrow mb-1 block">Your value ({money.currency})</span>
             <input
               type="number"
               step="0.01"

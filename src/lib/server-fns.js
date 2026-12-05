@@ -11,6 +11,7 @@ import {
   searchCatalogCards,
 } from "@/lib/catalog.server";
 import { recognizeObjects } from "@/lib/recognition.server";
+import { exchangeRates } from "@/lib/rates.server";
 
 /* ------------------------------ catalogue ------------------------------ */
 
@@ -45,6 +46,10 @@ export const listSets = createServerFn({ method: "GET" }).handler(async () => li
 export const getCatalogueStatus = createServerFn({ method: "GET" }).handler(async () =>
   catalogProviderStatus()
 );
+
+// Rates per one US dollar for showing prices in the collector's currency. Null
+// if they have never loaded, in which case screens show US dollars.
+export const getExchangeRates = createServerFn({ method: "GET" }).handler(async () => exchangeRates());
 
 /* ----------------------------- recognition ----------------------------- */
 

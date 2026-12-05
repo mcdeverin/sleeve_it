@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
+import { useAuth } from "@/lib/AuthContext";
 
 export function useInventory(query = {}, { limit = 200, sort = "-created_date", enabled = true } = {}) {
   return useQuery({
@@ -27,11 +28,13 @@ export function useScanSessions(enabled = true) {
 }
 
 export function useUserProfile(enabled = true) {
+  const { user } = useAuth();
   return useQuery({
-    queryKey: ["user-profile"],
-    enabled,
+    queryKey: ["user-profile", user?.id],
+    enabled: enabled && Boolean(user?.id),
     queryFn: async () => {
-      const page = await base44.entities.UserProfile.filter({}, { limit: 1 });
+      // Scoped to the signed-in user: an admin's access rules can read every profile.
+      const page = await base44.entities.UserProfile.filter({ created_by_id: user.id }, { limit: 1 });
       return page.items?.[0] || null;
     },
   });

@@ -1,10 +1,11 @@
 import { Link } from "@tanstack/react-router";
 import { Check } from "lucide-react";
 import CardArt from "@/components/common/CardArt";
-import PriceTag from "@/components/common/PriceTag";
-import { cardPrice, formatPrice, priceSourceLabel } from "@/lib/catalog-client";
+import { cardPrice, priceSourceLabel } from "@/lib/catalog-client";
+import { useMoney } from "@/lib/MoneyContext";
 
 export default function CardTile({ card, owned = false }) {
+  const money = useMoney();
   const price = cardPrice(card);
   return (
     <Link
@@ -32,7 +33,7 @@ export default function CardTile({ card, owned = false }) {
           {card.number ? ` · ${card.number}` : ""}
         </p>
         <p className={`mt-1 text-[11.5px] font-semibold ${price ? "text-ink-soft" : "text-ink-muted"}`}>
-          {formatPrice(price) || "Unpriced"}
+          {money.formatPrice(price) || "Unpriced"}
         </p>
       </div>
     </Link>

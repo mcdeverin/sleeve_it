@@ -9,7 +9,8 @@ import ValueSparkline from "@/components/home/ValueSparkline";
 import Wordmark from "@/components/layout/Wordmark";
 import AccountButton from "@/components/layout/AccountButton";
 import NotificationBell from "@/components/notifications/NotificationBell";
-import { formatMoney, itemValue } from "@/lib/format";
+import { itemValue } from "@/lib/format";
+import { useMoney } from "@/lib/MoneyContext";
 import { cn } from "@/lib/utils";
 
 const TABS = [
@@ -22,6 +23,7 @@ const TABS = [
 const TYPE_BY_TAB = { cards: "raw_card", sealed: "sealed_product", graded: "graded_card" };
 
 export default function DashboardHome({ items, sessions, loading }) {
+  const money = useMoney();
   const [tab, setTab] = useState("all");
 
   const active = useMemo(
@@ -86,15 +88,7 @@ export default function DashboardHome({ items, sessions, loading }) {
     return [...list].sort((a, b) => new Date(b.created_date) - new Date(a.created_date)).slice(0, 6);
   }, [active, tab]);
 
-  const heroValue =
-    active.length && priced.length
-      ? total.toLocaleString("en-US", {
-          style: "currency",
-          currency: "USD",
-          minimumFractionDigits: 2,
-          maximumFractionDigits: 2,
-        })
-      : "—";
+  const heroValue = active.length && priced.length ? money.format(total) : "—";
 
   return (
     <div className="animate-fade-up">
@@ -121,7 +115,7 @@ export default function DashboardHome({ items, sessions, loading }) {
             {delta != null && Math.abs(delta) >= 0.01 ? (
               <p className={cn("mt-2 text-[12.5px] font-semibold", delta >= 0 ? "text-positive" : "text-negative")}>
                 {delta >= 0 ? "+" : "−"}
-                {formatMoney(Math.abs(delta))} vs what you paid
+                {money.format(Math.abs(delta))} vs what you paid
               </p>
             ) : (
               <p className="mt-2 text-[12px] text-ink-muted">

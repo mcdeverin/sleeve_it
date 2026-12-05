@@ -9,8 +9,9 @@ import CardArt from "@/components/common/CardArt";
 import EmptyState from "@/components/common/EmptyState";
 import { getSetDetail } from "@/lib/server-fns";
 import { useCompleteCards } from "@/hooks/useCompleteCards";
-import { cardPrice, formatPrice } from "@/lib/catalog-client";
-import { formatDate, formatMoney, productTypeLabel } from "@/lib/format";
+import { cardPrice } from "@/lib/catalog-client";
+import { useMoney } from "@/lib/MoneyContext";
+import { formatDate, productTypeLabel } from "@/lib/format";
 import { base44 } from "@/api/base44Client";
 import { useAuth } from "@/lib/AuthContext";
 import { notify } from "@/components/glass/GlassToast";
@@ -20,6 +21,7 @@ export const Route = createFileRoute("/_site/products/$productId")({
 });
 
 function ProductDetailPage() {
+  const money = useMoney();
   const { productId } = Route.useParams();
   const { isAuthenticated, navigateToLogin } = useAuth();
   const queryClient = useQueryClient();
@@ -162,7 +164,7 @@ function ProductDetailPage() {
         <div className="mt-5 grid grid-cols-2 gap-x-4 gap-y-3 text-[12px] sm:grid-cols-4">
           {[
             ["Booster packs", product.pack_count ? String(product.pack_count) : null],
-            ["Retail price", product.retail_price ? formatMoney(product.retail_price, product.retail_currency) : null],
+            ["Retail price", product.retail_price ? money.formatFrom(product.retail_price, product.retail_currency || "USD") : null],
             ["Barcode", product.barcode],
             ["Region", product.region],
           ]
@@ -239,7 +241,7 @@ function ProductDetailPage() {
               >
                 <CardArt src={card.images?.small} alt={card.name} />
                 <p className="mt-1.5 truncate text-[11.5px] font-semibold text-ink">{card.name}</p>
-                <p className="text-[11px] text-ink-muted">{formatPrice(cardPrice(card))}</p>
+                <p className="text-[11px] text-ink-muted">{money.formatPrice(cardPrice(card))}</p>
               </Link>
             ))}
           </div>

@@ -10,7 +10,8 @@ import EmptyState from "@/components/common/EmptyState";
 import { getSetDetail } from "@/lib/server-fns";
 import { useCompleteCards } from "@/hooks/useCompleteCards";
 import { cardPrice } from "@/lib/catalog-client";
-import { formatDate, formatMoney } from "@/lib/format";
+import { formatDate } from "@/lib/format";
+import { useMoney } from "@/lib/MoneyContext";
 import { base44 } from "@/api/base44Client";
 import { useAuth } from "@/lib/AuthContext";
 import { cn } from "@/lib/utils";
@@ -20,6 +21,7 @@ export const Route = createFileRoute("/_site/sets/$setId")({
 });
 
 function SetDetailPage() {
+  const money = useMoney();
   const { setId } = Route.useParams();
   const { isAuthenticated } = useAuth();
   const getSet = useServerFn(getSetDetail);
@@ -53,7 +55,8 @@ function SetDetailPage() {
   }, [cards, ownedIds]);
 
   const budgetPlan = useMemo(() => {
-    const amount = Number(budget);
+    // The budget is typed in the collector's currency; prices are in dollars.
+    const amount = money.toUsd(budget);
     if (!amount || amount <= 0) return null;
     const affordable = [...stats.missing]
       .filter((card) => cardPrice(card)?.market != null)
@@ -68,7 +71,7 @@ function SetDetailPage() {
       }
     }
     return { picked, spent, amount };
-  }, [budget, stats.missing]);
+  }, [budget, stats.missing, money]);
 
   if (isLoading) {
     return (
@@ -138,7 +141,7 @@ function SetDetailPage() {
                     pricing
                       ? "Loading market prices…"
                       : stats.pricedMissingCount
-                      ? `Priced missing cards total ${formatMoney(stats.missingCost)} across ${stats.pricedMissingCount} cards${
+                      ? `Priced missing cards total ${money.format(stats.missingCost)} across ${stats.pricedMissingCount} cards${
                           stats.missing.length - stats.pricedMissingCount > 0
                             ? `; ${stats.missing.length - stats.pricedMissingCount} have no published price`
                             : ""
@@ -155,7 +158,7 @@ function SetDetailPage() {
                   min="0"
                   value={budget}
                   onChange={(event) => setBudget(event.target.value)}
-                  placeholder="Budget"
+                  placeholder={`Budget (${money.currency})`}
                   className="w-28 rounded-xl border border-[var(--line-strong)] bg-transparent px-3 py-2 text-[13px] text-ink placeholder:text-ink-muted"
                 />
                 <p className="self-center text-[11.5px] text-ink-muted">
@@ -169,8 +172,8 @@ function SetDetailPage() {
               ) : budgetPlan ? (
                 <div className="mt-3">
                   <p className="text-[12px] text-ink-soft">
-                    {budgetPlan.picked.length} cards fit within {formatMoney(budgetPlan.amount)} ·{" "}
-                    {formatMoney(budgetPlan.spent)} estimated spend
+                    {budgetPlan.picked.length} cards fit within {money.format(budgetPlan.amount)} ·{" "}
+                    {money.format(budgetPlan.spent)} estimated spend
                   </p>
                   <ul className="mt-2 flex flex-wrap gap-1.5">
                     {budgetPlan.picked.slice(0, 12).map((entry) => (
@@ -178,7 +181,7 @@ function SetDetailPage() {
                         key={entry.card.id}
                         className="rounded-full border border-[var(--line)] px-2 py-1 text-[11px] text-ink-soft"
                       >
-                        {entry.card.name} · {formatMoney(entry.value)}
+                        {entry.card.name} · {money.format(entry.value)}
                       </li>
                     ))}
                   </ul>

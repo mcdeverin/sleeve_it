@@ -1,12 +1,13 @@
 import { Link } from "@tanstack/react-router";
 import { Box, Check, ScanLine } from "lucide-react";
 import CardArt from "@/components/common/CardArt";
-import { formatMoney } from "@/lib/format";
+import { useMoney } from "@/lib/MoneyContext";
 import { cn } from "@/lib/utils";
 
 export default function ItemTile({ item, onSelect, selected = false, minimal = false }) {
+  const money = useMoney();
   const price = item.personal_value != null ? item.personal_value : item.market_value;
-  const value = price != null ? formatMoney(price * (item.quantity || 1)) : null;
+  const value = price != null ? money.format(price * (item.quantity || 1)) : null;
   const isSealed = item.object_type === "sealed_product";
 
   const body = (

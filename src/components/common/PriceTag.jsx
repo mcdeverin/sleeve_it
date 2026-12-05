@@ -1,11 +1,13 @@
-import { formatMoney } from "@/lib/format";
+import { useMoney } from "@/lib/MoneyContext";
 import { cn } from "@/lib/utils";
 
 /**
- * A value, or the word Unpriced. Never renders $0 for missing data.
+ * A value, or the word Unpriced. Never renders $0 for missing data. `value` is
+ * in `currency` (US dollars by default) and is shown in the collector's currency.
  */
 export default function PriceTag({ value, currency = "USD", source, className, size = "md", muted = false }) {
-  const formatted = formatMoney(value, currency);
+  const money = useMoney();
+  const formatted = money.formatFrom(value, currency);
   const sizes = {
     sm: "text-[12px]",
     md: "text-[14px]",

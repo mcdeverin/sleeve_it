@@ -8,7 +8,8 @@ import GlassButton from "@/components/glass/GlassButton";
 import CardArt from "@/components/common/CardArt";
 import EmptyState from "@/components/common/EmptyState";
 import { getCardDetail } from "@/lib/server-fns";
-import { cardPrice, cardToInventory, formatPrice, priceSourceLabel } from "@/lib/catalog-client";
+import { cardPrice, cardToInventory, priceSourceLabel } from "@/lib/catalog-client";
+import { useMoney } from "@/lib/MoneyContext";
 import { formatDate } from "@/lib/format";
 import { base44 } from "@/api/base44Client";
 import { useAuth } from "@/lib/AuthContext";
@@ -19,6 +20,7 @@ export const Route = createFileRoute("/_site/cards/$cardId")({
 });
 
 function CardDetailPage() {
+  const money = useMoney();
   const { cardId } = Route.useParams();
   const { isAuthenticated, navigateToLogin } = useAuth();
   const queryClient = useQueryClient();
@@ -140,12 +142,13 @@ function CardDetailPage() {
           <div>
             <p className="eyebrow">Market price</p>
             <p className="mt-1.5 font-heading text-[32px] font-bold leading-none tracking-[-0.03em] text-ink">
-              {formatPrice(price) || "Unpriced"}
+              {money.formatPrice(price) || "Unpriced"}
             </p>
             {price ? (
               <p className="mt-1.5 text-[11px] text-ink-muted">
                 {priceSourceLabel(price)}
                 {price.updatedAt ? ` · updated ${formatDate(price.updatedAt)}` : ""}
+                {money.converting ? ` · shown in ${money.currency}` : ""}
               </p>
             ) : (
               <p className="mt-1.5 text-[11.5px] text-ink-muted">
@@ -180,9 +183,9 @@ function CardDetailPage() {
                 {price.variants.map((variant) => (
                   <tr key={variant.variant} className="border-t border-[var(--line)]">
                     <td className="px-3 py-1.5 capitalize text-ink">{variant.variant}</td>
-                    <td className="px-3 py-1.5 text-right text-ink-soft">{variant.low != null ? `$${variant.low.toFixed(2)}` : "—"}</td>
-                    <td className="px-3 py-1.5 text-right font-semibold text-ink">${variant.market.toFixed(2)}</td>
-                    <td className="px-3 py-1.5 text-right text-ink-soft">{variant.high != null ? `$${variant.high.toFixed(2)}` : "—"}</td>
+                    <td className="px-3 py-1.5 text-right text-ink-soft">{money.format(variant.low) || "—"}</td>
+                    <td className="px-3 py-1.5 text-right font-semibold text-ink">{money.format(variant.market)}</td>
+                    <td className="px-3 py-1.5 text-right text-ink-soft">{money.format(variant.high) || "—"}</td>
                   </tr>
                 ))}
               </tbody>
@@ -190,9 +193,10 @@ function CardDetailPage() {
           </div>
         ) : null}
 
-        {card.pricing?.cardmarket ? (
+        {card.pricing?.cardmarket && !price?.converted ? (
           <p className="mt-3 text-[11px] text-ink-muted">
-            Cardmarket trend: €{card.pricing.cardmarket.market.toFixed(2)} (EUR, different market).
+            European market (Cardmarket) trend:{" "}
+            {money.formatFrom(card.pricing.cardmarket.market, card.pricing.cardmarket.currency)}.
           </p>
         ) : null}
       </GlassSurface>

@@ -6,6 +6,9 @@
  * Swap this module to change providers; the rest of the app only reads the
  * normalised shapes produced here.
  *
+ * The app's base currency is the US dollar. A card with no US (TCGplayer) price
+ * gets its European (Cardmarket) price converted to dollars as `marketUsd`.
+ *
  * TCGdex list endpoints return brief cards (id, number, name, image) without
  * prices, so a page of results is filled in from each card's own record.
  * Every request is cached here because TCGdex asks its users to keep volume
@@ -13,6 +16,7 @@
  */
 
 import { CARD_LOOKUP_BATCH } from "@/lib/catalog-client";
+import { exchangeRates } from "@/lib/rates.server";
 
 const REST = "https://api.tcgdex.net/v2/en";
 const GRAPHQL = "https://api.tcgdex.net/v2/graphql";
@@ -209,10 +213,11 @@ function normalizeTcgplayer(prices) {
   };
 }
 
-function normalizeCardmarket(prices) {
+function normalizeCardmarket(prices, rates) {
   if (!prices) return null;
   const market = num(prices.trend) ?? num(prices.avg);
   if (market == null) return null;
+  const eurPerDollar = rates?.rates?.EUR;
   return {
     source: "Cardmarket",
     currency: "EUR",
@@ -222,6 +227,7 @@ function normalizeCardmarket(prices) {
     variants: [],
     updatedAt: prices.updated || null,
     url: null,
+    marketUsd: eurPerDollar ? Math.round((market / eurPerDollar) * 100) / 100 : null,
   };
 }
 
@@ -230,7 +236,7 @@ function normalizeCardmarket(prices) {
  * rarity, artist or prices, so those come back empty until the card's own
  * record is loaded (see getCatalogCards).
  */
-export function normalizeCard(card, setInfo = null) {
+export function normalizeCard(card, setInfo = null, rates = null) {
   if (!card) return null;
   return {
     id: card.id,
@@ -245,7 +251,7 @@ export function normalizeCard(card, setInfo = null) {
     images: { small: asset(card.image, "/low.webp"), large: asset(card.image, "/high.webp") },
     pricing: {
       tcgplayer: normalizeTcgplayer(card.pricing?.tcgplayer),
-      cardmarket: normalizeCardmarket(card.pricing?.cardmarket),
+      cardmarket: normalizeCardmarket(card.pricing?.cardmarket, rates),
     },
   };
 }
@@ -279,8 +285,8 @@ async function loadCard(cardId, index) {
   return cached(
     `card:${cardId}`,
     async () => {
-      const record = await request(`/cards/${encodeURIComponent(cardId)}`);
-      return normalizeCard(record, setInfoFor(index, record));
+      const [record, rates] = await Promise.all([request(`/cards/${encodeURIComponent(cardId)}`), exchangeRates()]);
+      return normalizeCard(record, setInfoFor(index, record), rates);
     },
     CARD_TTL
   );

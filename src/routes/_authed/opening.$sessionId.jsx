@@ -10,7 +10,8 @@ import CardArt from "@/components/common/CardArt";
 import CandidatePicker from "@/components/scan/CandidatePicker";
 import { notify } from "@/components/glass/GlassToast";
 import { completeOpening, reverseOpening } from "@/lib/server-fns";
-import { formatMoney } from "@/lib/format";
+import { useMoney } from "@/lib/MoneyContext";
+import { cardPrice } from "@/lib/catalog-client";
 import { base44 } from "@/api/base44Client";
 
 export const Route = createFileRoute("/_authed/opening/$sessionId")({
@@ -18,6 +19,7 @@ export const Route = createFileRoute("/_authed/opening/$sessionId")({
 });
 
 function OpeningSessionPage() {
+  const money = useMoney();
   const { sessionId } = Route.useParams();
   const queryClient = useQueryClient();
   const complete = useServerFn(completeOpening);
@@ -57,7 +59,7 @@ function OpeningSessionPage() {
       card_number: card.number || null,
       rarity: card.rarity || null,
       image_url: card.images?.small || null,
-      market_value: card.pricing?.tcgplayer?.market ?? card.pricing?.cardmarket?.market ?? null,
+      market_value: cardPrice(card)?.market ?? null,
       quantity: 1,
     });
     await refresh();
@@ -132,13 +134,13 @@ function OpeningSessionPage() {
           <div className="rounded-xl bg-[var(--canvas-deep)] px-3 py-2">
             <p className="text-[10px] uppercase tracking-[0.12em] text-ink-muted">Pull value</p>
             <p className="mt-0.5 text-[16px] font-semibold text-ink">
-              {pricedPulls ? formatMoney(pullValue) : "Unpriced"}
+              {pricedPulls ? money.format(pullValue) : "Unpriced"}
             </p>
           </div>
           <div className="rounded-xl bg-[var(--canvas-deep)] px-3 py-2">
             <p className="text-[10px] uppercase tracking-[0.12em] text-ink-muted">Cost</p>
             <p className="mt-0.5 text-[16px] font-semibold text-ink">
-              {session.purchase_cost != null ? formatMoney(session.purchase_cost) : "—"}
+              {session.purchase_cost != null ? money.format(session.purchase_cost) : "—"}
             </p>
           </div>
         </div>
@@ -172,7 +174,7 @@ function OpeningSessionPage() {
                 </p>
               </div>
               <p className="shrink-0 text-[11.5px] text-ink-soft">
-                {pull.market_value != null ? formatMoney(pull.market_value) : "Unpriced"}
+                {pull.market_value != null ? money.format(pull.market_value) : "Unpriced"}
               </p>
               {isActive ? (
                 <button
